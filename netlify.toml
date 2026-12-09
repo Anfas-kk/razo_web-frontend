@@ -1,0 +1,27 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  VITE_BASE_PATH = "/"
+
+# Optional: if hosting backend separately (e.g. https://api.yourdomain.com),
+# uncomment these proxy rules BEFORE the catch-all SPA rule so /api and /uploads
+# stay same-origin with your Netlify / GoDaddy domain:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://api.yourdomain.com/api/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/uploads/*"
+#   to = "https://api.yourdomain.com/uploads/:splat"
+#   status = 200
+#   force = true
+
+# Single-page app: send unknown paths (e.g. /admin) to index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
