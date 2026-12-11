@@ -102,7 +102,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite, apiUnavailabl
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin@razodiamonds.in"
+                  placeholder="Enter admin email or username"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0D0315] border border-[#E5C99B]/25 focus:border-[#E5C99B] text-sm text-[#F6F1E8] placeholder-[#F6F1E8]/35 focus:outline-none transition-colors"
                 />
               </div>
