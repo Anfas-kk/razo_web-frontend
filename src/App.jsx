@@ -27,12 +27,12 @@ function checkIsAdminUrl() {
 export default function App() {
   const { products: PRODUCTS, refreshCatalog } = useCatalog();
   const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminUrl);
-  useSmoothScroll(!isAdminRoute);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notification, setNotification] = useState(null);
   const [currentView, setCurrentView] = useState('home');
+  useSmoothScroll(!isAdminRoute, { cinematicSteps: currentView === 'home' });
   const [previousView, setPreviousView] = useState('home');
   const [activeCategory, setActiveCategory] = useState('rings');
 
@@ -204,12 +204,12 @@ export default function App() {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setTimeout(() => {
-            scrollToElementById(sectionId, { offset: 76, duration: 1.25 });
+            scrollToElementById(sectionId, { offset: 88, duration: 1.25 });
           }, 40);
         });
       });
     } else {
-      scrollToElementById(sectionId, { offset: 76, duration: 1.25 });
+      scrollToElementById(sectionId, { offset: 88, duration: 1.25 });
     }
   }, []);
 
@@ -312,7 +312,7 @@ export default function App() {
           {/* Unified Cinematic Masterpiece Canvas Experience */}
           <CinematicMasterExperience
             isActive={currentView === 'home'}
-            onExploreCollection={() => scrollToElementById('products', { offset: 76, duration: 1.25 })}
+            onExploreCollection={() => scrollToElementById('products', { offset: 88, duration: 1.25 })}
             onOpenConsultation={() => setConsultationModalOpen(true)}
             onSelectProduct={handleSelectProduct}
           />
@@ -325,7 +325,7 @@ export default function App() {
 
           {/* 2.5 A Journey of Craftsmanship Banner */}
           <CraftsmanshipJourneyBanner
-            onExploreCollections={() => scrollToElementById('products', { offset: 76, duration: 1.25 })}
+            onExploreCollections={() => scrollToElementById('products', { offset: 88, duration: 1.25 })}
           />
 
           {/* 3. Top Selling Collections Carousel */}

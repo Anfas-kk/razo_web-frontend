@@ -3,13 +3,19 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
-import { prefersReducedMotion, smoothScrollToY, scrollToElementById } from '../utils/scroll';
+import {
+  HERO_CHAPTER_PROGRESS,
+  prefersReducedMotion,
+  smoothScrollToY,
+  scrollToElementById,
+  stepLandingScroll,
+} from '../utils/scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 160;
 const INITIAL_READY_FRAMES = 6;
-const CHAPTER_TARGETS = [0.00, 0.26, 0.50, 0.72, 0.90];
+const CHAPTER_TARGETS = HERO_CHAPTER_PROGRESS;
 
 const smoothstep = (val) => {
   const clamped = Math.max(0, Math.min(1, val));
@@ -364,7 +370,7 @@ export default function CinematicMasterExperience({
       number: "RAZO DIAMONDS",
       eyebrow: "RAZO DIAMONDS",
       enterRange: [0.00, 0.00],
-      exitRange: [0.09, 0.21],
+      exitRange: [0.12, 0.22],
       title: "A TIMELESS KIND\nOF BRILLIANCE.",
       subtitle: "Some moments deserve to shine forever.",
       topRight: {
@@ -391,8 +397,8 @@ export default function CinematicMasterExperience({
       positionClasses: "hero-text-left hero-text-top",
       number: "RAZO ATELIER",
       eyebrow: "RAZO ATELIER",
-      enterRange: [0.15, 0.26],
-      exitRange: [0.33, 0.44],
+      enterRange: [0.18, 0.283],
+      exitRange: [0.42, 0.54],
       title: "DESIGNED AROUND LIGHT.",
       subtitle: "Every angle reveals a different brilliance.",
       topRight: {
@@ -419,8 +425,8 @@ export default function CinematicMasterExperience({
       positionClasses: "hero-text-left hero-text-top",
       number: "RAZO HIGH JEWELRY",
       eyebrow: "RAZO HIGH JEWELRY",
-      enterRange: [0.38, 0.48],
-      exitRange: [0.55, 0.65],
+      enterRange: [0.50, 0.63],
+      exitRange: [0.75, 0.87],
       title: "THE BEAUTY OF EVERY FACET.",
       subtitle: "Precision, symmetry and the art of reflection.",
       topRight: {
@@ -442,41 +448,13 @@ export default function CinematicMasterExperience({
     },
     {
       id: "04",
-      sectionId: "razo-chapter-macro",
-      chapterClass: "chapter-macro",
-      positionClasses: "hero-text-left hero-text-top",
-      number: "RAZO MACRO",
-      eyebrow: "RAZO MACRO",
-      enterRange: [0.59, 0.69],
-      exitRange: [0.76, 0.85],
-      title: "A CLOSER LOOK AT FOREVER.",
-      subtitle: "Discover the details that make every diamond unique.",
-      topRight: {
-        label: "BRILLIANCE IN DETAIL",
-        desc: "Every facet has its own story to tell."
-      },
-      bottomLeft: {
-        title: "ATELIER CRAFT",
-        subtitle: "Microscopic Polish",
-        desc: "Finished by master craftsmen with zero excessive metal bulk."
-      },
-      bottomRight: {
-        title: "18K ROYAL GOLD",
-        subtitle: "Hand-Polished",
-        desc: "Mirror-buffed precious alloy for enduring heirloom warmth."
-      },
-      ctaText: "EXPLORE THE COLLECTION",
-      positionClass: "top-24 sm:top-28 lg:top-32 left-6 sm:left-12 lg:left-20 text-left"
-    },
-    {
-      id: "05",
       sectionId: "razo-chapter-reveal",
       chapterClass: "chapter-reveal",
       positionClasses: "hero-text-left hero-text-top",
       number: "RAZO HEIRLOOM",
       eyebrow: "RAZO HEIRLOOM",
-      enterRange: [0.79, 0.88],
-      exitRange: [0.94, 1.00],
+      enterRange: [0.81, 0.94],
+      exitRange: [1.01, 1.01],
       title: "MORE THAN A JEWEL,\nA STORY.",
       subtitle: "A symbol of moments that become memories.",
       topRight: {
@@ -520,17 +498,15 @@ export default function CinematicMasterExperience({
       }
     }
 
-    // Soft transition veil settling hero luminance seamlessly into CategoryGrid (#0D0315)
+    // Keep frame_159 crisp on the final hero chapter stop without darkening it
     if (exitVeilRef.current) {
-      const exitT = p > 0.88 ? smoothstep((p - 0.88) / 0.12) : 0;
-      exitVeilRef.current.style.opacity = (exitT * 0.88).toFixed(3);
+      exitVeilRef.current.style.opacity = '0';
     }
 
-    // Gently fade the scroll prompt as the hero completes into CategoryGrid
+    // Keep the scroll prompt available through the final hero chapter to enter CategoryGrid
     if (indicatorRef.current) {
-      const indOpacity = p > 0.88 ? 1 - smoothstep((p - 0.88) / 0.10) : 1;
-      indicatorRef.current.style.opacity = indOpacity.toFixed(3);
-      indicatorRef.current.style.pointerEvents = indOpacity < 0.1 ? 'none' : 'auto';
+      indicatorRef.current.style.opacity = '1';
+      indicatorRef.current.style.pointerEvents = 'auto';
     }
 
     chapters.forEach((ch) => {
@@ -594,7 +570,7 @@ export default function CinematicMasterExperience({
       if (prefersReducedMotion()) {
         visual = target;
       } else {
-        const alpha = 1 - Math.exp(-16 * dt);
+        const alpha = 1 - Math.exp(-12 * dt);
         visual += (target - visual) * alpha;
         if (Math.abs(target - visual) < 0.00015) {
           visual = target;
@@ -681,16 +657,15 @@ export default function CinematicMasterExperience({
     return () => cancelAnimationFrame(raf);
   }, [isActive, drawFrameOnCanvas, applyScrollVisuals, measureCanvas]);
 
-  // Helper to determine the current chapter index (0..4) based on scroll progress
+  // Helper to determine the current chapter index (0..3) based on scroll progress
   const getChapterIndex = useCallback((p) => {
-    if (p < 0.16) return 0;
-    if (p < 0.38) return 1;
-    if (p < 0.60) return 2;
-    if (p < 0.80) return 3;
-    return 4;
+    if (p < 0.20) return 0;
+    if (p < 0.50) return 1;
+    if (p < 0.86) return 2;
+    return 3;
   }, []);
 
-  // Smoothly scroll to a specific chapter index (0..4) when clicking Discover or using Arrow keys
+  // Smoothly scroll to a specific chapter index (0..3) when clicking Discover or using Arrow keys
   const scrollToChapter = useCallback((targetIndex) => {
     const st = scrollTriggerRef.current;
     if (!st) return;
@@ -698,14 +673,14 @@ export default function CinematicMasterExperience({
     const totalDist = st.end - st.start;
     const targetProgress = CHAPTER_TARGETS[targetIndex];
     const targetY = Math.round(st.start + totalDist * targetProgress);
-    smoothScrollToY(targetY, { duration: 1.25, ease: 'power2.inOut' });
+    smoothScrollToY(targetY, { duration: 1.55, ease: 'sine.inOut', interruptOnWheel: false });
   }, []);
 
   // Smoothly scroll to the Category collection section below the hero
   const scrollToCategorySection = useCallback(() => {
-    if (!scrollToElementById('razo-collections', { offset: 76, duration: 1.35, ease: 'power2.inOut' })) {
+    if (!scrollToElementById('razo-collections', { offset: 56, duration: 1.35, ease: 'power3.inOut' })) {
       const st = scrollTriggerRef.current;
-      if (st) smoothScrollToY(Math.round(st.end + 20), { duration: 1.35, ease: 'power2.inOut' });
+      if (st) smoothScrollToY(Math.round(st.end + 20), { duration: 1.35, ease: 'power3.inOut', interruptOnWheel: false });
     }
   }, []);
 
@@ -715,52 +690,17 @@ export default function CinematicMasterExperience({
       e.preventDefault();
       e.stopPropagation();
     }
-    const st = scrollTriggerRef.current;
-    if (!st) return;
-
-    const currentIdx = getChapterIndex(st.progress);
-    if (currentIdx < 4) {
-      scrollToChapter(currentIdx + 1);
-    } else {
-      scrollToCategorySection();
-    }
-  }, [getChapterIndex, scrollToChapter, scrollToCategorySection]);
-
-  // Keyboard chapter navigation only when Home is active, inside Hero, and not in an input/modal
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!isActiveRef.current) return;
-      if (document.body.style.overflow === 'hidden') return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
+    if (!stepLandingScroll(1)) {
       const st = scrollTriggerRef.current;
       if (!st) return;
-
-      const currentScroll = window.scrollY;
-      const isInHero = currentScroll >= (st.start - 40) && currentScroll <= (st.end + 30);
-      if (!isInHero) return;
-
-      if (['ArrowDown', 'PageDown'].includes(e.key)) {
-        e.preventDefault();
-        const currentIdx = getChapterIndex(st.progress);
-        if (currentIdx < 4) {
-          scrollToChapter(currentIdx + 1);
-        } else {
-          scrollToCategorySection();
-        }
-      } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
-        const currentIdx = getChapterIndex(st.progress);
-        if (currentIdx > 0) {
-          e.preventDefault();
-          scrollToChapter(currentIdx - 1);
-        }
+      const currentIdx = getChapterIndex(st.progress);
+      if (currentIdx < chapters.length - 1) {
+        scrollToChapter(currentIdx + 1);
+      } else {
+        scrollToCategorySection();
       }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [getChapterIndex, scrollToChapter, scrollToCategorySection]);
+    }
+  }, [chapters.length, getChapterIndex, scrollToChapter, scrollToCategorySection]);
 
   return (
     <div id="razo-hero-outer-boundary" className="relative w-full">

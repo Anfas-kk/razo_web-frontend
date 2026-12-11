@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   Gem,
+  TrendingUp,
   History,
   LogOut,
   ExternalLink,
@@ -29,6 +30,7 @@ export default function AdminLayout({
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'products', label: 'Products', icon: Gem },
+    { id: 'bullion', label: 'Bullion Rates', icon: TrendingUp },
     { id: 'history', label: 'History Log', icon: History },
   ];
 

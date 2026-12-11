@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, Search } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import { smoothScrollToY, useScrollLock } from '../utils/scroll';
+import LiveBullionDesk from './LiveBullionDesk';
 
 export default function Header({
   onOpenSearch,
@@ -64,6 +65,7 @@ export default function Header({
           : 'sticky top-0 backdrop-blur-md bg-[#120719]/85 border-b border-[#E5C99B]/20'
       } z-50 w-full transition-colors duration-300 site-header`}
     >
+      <LiveBullionDesk />
 
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 site-header-inner">

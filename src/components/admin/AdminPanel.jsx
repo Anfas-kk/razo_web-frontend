@@ -7,6 +7,7 @@ import AdminLayout from './AdminLayout';
 import AdminDashboard from './AdminDashboard';
 import AdminProductsPage from './AdminProductsPage';
 import AdminCategoryProductsPage from './AdminCategoryProductsPage';
+import AdminBullionPage from './AdminBullionPage';
 import AdminHistoryPage from './AdminHistoryPage';
 import CategoryModal from './CategoryModal';
 import DuplicateCheckModal from './DuplicateCheckModal';
@@ -146,27 +147,33 @@ export default function AdminPanel({ onBackToSite }) {
   const sidebarTab =
     adminView === 'dashboard'
       ? 'dashboard'
-      : adminView === 'history'
-        ? 'history'
-        : 'products';
+      : adminView === 'bullion'
+        ? 'bullion'
+        : adminView === 'history'
+          ? 'history'
+          : 'products';
 
   const pageTitle =
     adminView === 'dashboard'
       ? 'Dashboard'
-      : adminView === 'history'
-        ? 'History Log'
-        : adminView === 'category' && activeCategoryObj
-          ? activeCategoryObj.name
-          : 'Products Management';
+      : adminView === 'bullion'
+        ? 'Live Bullion Desk'
+        : adminView === 'history'
+          ? 'History Log'
+          : adminView === 'category' && activeCategoryObj
+            ? activeCategoryObj.name
+            : 'Products Management';
 
   const pageSubtitle =
     adminView === 'dashboard'
       ? 'RAZO Diamonds Catalogue Overview'
-      : adminView === 'history'
-        ? 'Audit trail of catalogue changes with date & time'
-        : adminView === 'category' && activeCategoryObj
-          ? `Category Product Listing · ${products.filter((p) => p.category === activeCategoryObj.id).length} items`
-          : 'Manage categories, jewellery creations, and showcase imagery';
+      : adminView === 'bullion'
+        ? 'Live market bullion feed, duty adjustment, and manual per-pavan override'
+        : adminView === 'history'
+          ? 'Audit trail of catalogue changes with date & time'
+          : adminView === 'category' && activeCategoryObj
+            ? `Category Product Listing · ${products.filter((p) => p.category === activeCategoryObj.id).length} items`
+            : 'Manage categories, jewellery creations, and showcase imagery';
 
   return (
     <>
@@ -245,6 +252,10 @@ export default function AdminPanel({ onBackToSite }) {
             onPreviewProduct={(prod) => setPreviewProduct(prod)}
             onDeleteProduct={(prod) => setConfirmDialog({ open: true, type: 'product', item: prod })}
           />
+        )}
+
+        {adminView === 'bullion' && (
+          <AdminBullionPage onNotify={showToast} />
         )}
 
         {adminView === 'history' && (
