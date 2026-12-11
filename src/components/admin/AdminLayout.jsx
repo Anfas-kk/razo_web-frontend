@@ -10,6 +10,7 @@ import {
   X,
   RefreshCw,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
 
@@ -105,6 +106,19 @@ export default function AdminLayout({
 
         <button
           type="button"
+          onClick={() => handleSelectNav('profile')}
+          className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+            activeTab === 'profile'
+              ? 'bg-[#E5C99B] text-[#120719] shadow-[0_6px_20px_rgba(229,201,155,0.22)] font-semibold'
+              : 'text-[#F6F1E8]/80 hover:text-[#E5C99B] hover:bg-[#1E0B2D] border border-[#E5C99B]/15'
+          }`}
+        >
+          <User className="w-4 h-4 shrink-0" />
+          <span>Profile</span>
+        </button>
+
+        <button
+          type="button"
           onClick={onLogout}
           className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-300/90 hover:text-rose-200 hover:bg-rose-500/10 transition-colors cursor-pointer"
         >
@@ -166,7 +180,12 @@ export default function AdminLayout({
               <span>JSON Synced · {formattedSyncTime}</span>
             </div>
 
-            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#E5C99B]/15">
+            <button
+              type="button"
+              onClick={() => handleSelectNav('profile')}
+              className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#E5C99B]/15 text-left hover:opacity-90 transition-opacity cursor-pointer"
+              title="Open Admin Profile"
+            >
               <div className="w-8 h-8 rounded-full bg-[#E5C99B]/15 border border-[#E5C99B]/40 flex items-center justify-center text-[#E5C99B]">
                 <ShieldCheck className="w-4 h-4" />
               </div>
@@ -178,7 +197,7 @@ export default function AdminLayout({
                   {adminUser?.username || 'Authorized'}
                 </div>
               </div>
-            </div>
+            </button>
           </div>
         </header>
 

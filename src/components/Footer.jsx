@@ -71,10 +71,10 @@ export default function Footer({
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 relative z-10 footer-container">
         
         {/* Main Footer Columns (Brand, Explore, About, Social) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-[#E5C99B]/15 footer-main-grid">
+        <div className="grid grid-cols-3 min-[1026px]:grid-cols-12 gap-x-4 sm:gap-x-8 gap-y-10 min-[1026px]:gap-12 pb-16 border-b border-[#E5C99B]/15 footer-main-grid">
           
-          {/* Brand Column (6 Cols) */}
-          <div className="lg:col-span-6 space-y-4 footer-brand-col">
+          {/* Brand Column (Top full-width <=1025px, Left 6 Cols >=1026px) */}
+          <div className="col-span-3 min-[1026px]:col-span-6 space-y-4 footer-brand-col">
             <div className="flex items-center gap-3 footer-brand-header">
               <img 
                 src={assetUrl('/assets/razo_logo_transparent.webp')} 
@@ -91,7 +91,7 @@ export default function Footer({
               "{BRAND_INFO.tagline}"
             </p>
 
-            <p className="text-xs text-[#F6F1E8]/60 font-sans leading-relaxed max-w-sm footer-brand-desc">
+            <p className="text-xs text-[#F6F1E8]/60 font-sans leading-relaxed max-w-lg min-[1026px]:max-w-sm footer-brand-desc">
               International diamond jewellery atelier dedicated to minimal weight architecture, 100% conflict-free natural diamonds, and rare gemstone heirlooms.
             </p>
 
@@ -100,8 +100,8 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Explore Column (2 Cols) */}
-          <div className="lg:col-span-2 space-y-3 footer-explore-col">
+          {/* Explore Column (2 Cols on Desktop) */}
+          <div className="col-span-1 min-[1026px]:col-span-2 space-y-3 footer-explore-col">
             <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5C99B] footer-col-heading">
               Explore
             </h4>
@@ -114,8 +114,8 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* About Column (2 Cols) */}
-          <div className="lg:col-span-2 space-y-3 footer-about-col">
+          {/* About Column (2 Cols on Desktop) */}
+          <div className="col-span-1 min-[1026px]:col-span-2 space-y-3 footer-about-col">
             <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5C99B] footer-col-heading">
               About
             </h4>
@@ -128,8 +128,8 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Social Column (2 Cols) */}
-          <div className="lg:col-span-2 space-y-4 footer-social-col">
+          {/* Social Column (2 Cols on Desktop) */}
+          <div className="col-span-1 min-[1026px]:col-span-2 space-y-4 footer-social-col">
             <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5C99B] footer-col-heading">
               Social
             </h4>

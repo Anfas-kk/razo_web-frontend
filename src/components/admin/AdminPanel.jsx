@@ -9,6 +9,7 @@ import AdminProductsPage from './AdminProductsPage';
 import AdminCategoryProductsPage from './AdminCategoryProductsPage';
 import AdminBullionPage from './AdminBullionPage';
 import AdminHistoryPage from './AdminHistoryPage';
+import AdminProfilePage from './AdminProfilePage';
 import CategoryModal from './CategoryModal';
 import DuplicateCheckModal from './DuplicateCheckModal';
 import ProductFormModal from './ProductFormModal';
@@ -151,7 +152,9 @@ export default function AdminPanel({ onBackToSite }) {
         ? 'bullion'
         : adminView === 'history'
           ? 'history'
-          : 'products';
+          : adminView === 'profile'
+            ? 'profile'
+            : 'products';
 
   const pageTitle =
     adminView === 'dashboard'
@@ -160,9 +163,11 @@ export default function AdminPanel({ onBackToSite }) {
         ? 'Live Bullion Desk'
         : adminView === 'history'
           ? 'History Log'
-          : adminView === 'category' && activeCategoryObj
-            ? activeCategoryObj.name
-            : 'Products Management';
+          : adminView === 'profile'
+            ? 'Admin Profile'
+            : adminView === 'category' && activeCategoryObj
+              ? activeCategoryObj.name
+              : 'Products Management';
 
   const pageSubtitle =
     adminView === 'dashboard'
@@ -171,9 +176,11 @@ export default function AdminPanel({ onBackToSite }) {
         ? 'Live market bullion feed, duty adjustment, and manual per-pavan override'
         : adminView === 'history'
           ? 'Audit trail of catalogue changes with date & time'
-          : adminView === 'category' && activeCategoryObj
-            ? `Category Product Listing · ${products.filter((p) => p.category === activeCategoryObj.id).length} items`
-            : 'Manage categories, jewellery creations, and showcase imagery';
+          : adminView === 'profile'
+            ? 'Manage administrator email and account password'
+            : adminView === 'category' && activeCategoryObj
+              ? `Category Product Listing · ${products.filter((p) => p.category === activeCategoryObj.id).length} items`
+              : 'Manage categories, jewellery creations, and showcase imagery';
 
   return (
     <>
@@ -260,6 +267,16 @@ export default function AdminPanel({ onBackToSite }) {
 
         {adminView === 'history' && (
           <AdminHistoryPage syncVersion={lastSyncedAt} />
+        )}
+
+        {adminView === 'profile' && (
+          <AdminProfilePage
+            adminUser={adminUser}
+            onProfileUpdated={(updatedAdmin) => {
+              if (updatedAdmin) setAdminUser(updatedAdmin);
+            }}
+            onNotify={showToast}
+          />
         )}
       </AdminLayout>
 
