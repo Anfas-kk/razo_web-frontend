@@ -288,7 +288,7 @@ export default function LiveBullionDesk() {
   return (
     <>
       {/* TOP LIVE BULLION TICKER BAR */}
-      <div className="bg-[#0B0D10] border-b border-white/10 text-neutral-300 text-xs">
+      <div className="hidden bg-[#0B0D10] border-b border-white/10 text-neutral-300 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
           {/* Left: Live Bullion Desk Pill Button */}
           <button

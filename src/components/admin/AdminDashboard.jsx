@@ -10,6 +10,7 @@ import {
   FolderPlus,
 } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
+import StandardBullionSection from './StandardBullionSection';
 
 export default function AdminDashboard({
   categories = [],
@@ -21,6 +22,7 @@ export default function AdminDashboard({
   onEditProduct,
   onPreviewProduct,
   onDeleteProduct,
+  onNotify,
 }) {
   const getCategoryName = (catId) => categories.find((c) => c.id === catId)?.name || catId;
 
@@ -99,6 +101,9 @@ export default function AdminDashboard({
           </div>
         </div>
       </div>
+
+      {/* Today's Standard Gold & Platinum Rates (IBJA Benchmark Reference) */}
+      <StandardBullionSection onNotify={onNotify} />
 
       {/* Recent Creations Table (Last Updated 10 Products) */}
       <section className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl overflow-hidden shadow-xl">

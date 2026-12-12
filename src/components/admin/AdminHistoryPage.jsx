@@ -163,6 +163,7 @@ export default function AdminHistoryPage({ syncVersion }) {
             <option value="product">Products</option>
             <option value="category">Categories</option>
             <option value="bullion">Bullion Rates</option>
+            <option value="standard-bullion">Standard Rates</option>
             <option value="admin">Admin Profile</option>
           </select>
         </div>

@@ -257,7 +257,13 @@ function startSmoothScrollEngine() {
 
   const onWheel = (e) => {
     if (prefersReducedMotion()) return;
-    if (activeLockCount > 0 || document.body.style.overflow === 'hidden') return;
+    if (
+      activeLockCount > 0 ||
+      document.documentElement.style.overflow === 'hidden' ||
+      document.body.style.overflow === 'hidden'
+    ) {
+      return;
+    }
     // Allow pinch-to-zoom, Shift+Wheel horizontal scroll, or horizontal touchpad pans
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
@@ -406,7 +412,13 @@ function startSmoothScrollEngine() {
 
   const onKeyDown = (e) => {
     if (!cinematicStepsEnabled || prefersReducedMotion()) return;
-    if (activeLockCount > 0 || document.body.style.overflow === 'hidden') return;
+    if (
+      activeLockCount > 0 ||
+      document.documentElement.style.overflow === 'hidden' ||
+      document.body.style.overflow === 'hidden'
+    ) {
+      return;
+    }
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -510,10 +522,11 @@ export function useScrollLock(isLocked) {
 
     if (activeLockCount === 0) {
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      savedOverflow = document.body.style.overflow;
+      savedOverflow = document.documentElement.style.overflow;
       savedPaddingRight = document.body.style.paddingRight;
 
-      document.body.style.overflow = 'hidden';
+      // Lock root html element rather than body so position:sticky headers stay pinned to the viewport
+      document.documentElement.style.overflow = 'hidden';
       if (scrollbarWidth > 0) {
         document.body.style.paddingRight = `${scrollbarWidth}px`;
       }
@@ -523,7 +536,7 @@ export function useScrollLock(isLocked) {
     return () => {
       activeLockCount = Math.max(0, activeLockCount - 1);
       if (activeLockCount === 0) {
-        document.body.style.overflow = savedOverflow;
+        document.documentElement.style.overflow = savedOverflow;
         document.body.style.paddingRight = savedPaddingRight;
       }
     };

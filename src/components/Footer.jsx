@@ -8,6 +8,7 @@ export default function Footer({
   onOpenConsultation,
   onNavigateToSection,
   onSelectCategory,
+  onOpenInfoPage,
   onOpenAdmin,
   currentView
 }) {
@@ -59,6 +60,11 @@ export default function Footer({
   const handleCategoryLink = (e, categoryId) => {
     e.preventDefault();
     onSelectCategory?.(categoryId);
+  };
+
+  const handleInfoPageLink = (e, pageId) => {
+    e.preventDefault();
+    onOpenInfoPage?.(pageId);
   };
 
   return (
@@ -120,10 +126,9 @@ export default function Footer({
               About
             </h4>
             <ul className="space-y-2 text-xs text-[#F6F1E8]/70 font-sans footer-links-list">
-              <li className="footer-link-item"><a href="#razo-our-story" onClick={(e) => handleSectionLink(e, 'razo-our-story')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Our Story</a></li>
-              <li className="footer-link-item"><a href="#razo-craftsmanship" onClick={(e) => handleSectionLink(e, 'razo-craftsmanship')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Craftsmanship</a></li>
-              <li className="footer-link-item"><a href="#promise" onClick={(e) => handleSectionLink(e, 'promise')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Our Promise</a></li>
-              <li className="footer-link-item"><a href="#razo-contact" onClick={(e) => handleSectionLink(e, 'razo-contact')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Contact</a></li>
+              <li className="footer-link-item"><a href="#faq" onClick={(e) => handleInfoPageLink(e, 'faq')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">FAQ</a></li>
+              <li className="footer-link-item"><a href="#about-us" onClick={(e) => handleInfoPageLink(e, 'about')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">About Us</a></li>
+              <li className="footer-link-item"><a href="#razo-contact" onClick={(e) => handleSectionLink(e, 'razo-contact')} className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Contact Us</a></li>
               <li className="footer-link-item"><button onClick={onOpenConsultation} className="hover:text-[#E5C99B] transition-colors text-left footer-consultation-btn cursor-pointer">Book Consultation</button></li>
             </ul>
           </div>
@@ -149,9 +154,8 @@ export default function Footer({
           </p>
 
           <div className="flex items-center gap-6 footer-legal-links">
-            <span className="hover:text-[#E5C99B] cursor-pointer footer-legal-link">Privacy Policy</span>
-            <span className="hover:text-[#E5C99B] cursor-pointer footer-legal-link">Terms of Service</span>
-            <span className="hover:text-[#E5C99B] cursor-pointer footer-legal-link">Certification Verification</span>
+            <a href="#privacy-policy" onClick={(e) => handleInfoPageLink(e, 'privacy')} className="hover:text-[#E5C99B] transition-colors cursor-pointer footer-legal-link">Privacy Policy</a>
+            <a href="#terms-of-service" onClick={(e) => handleInfoPageLink(e, 'terms')} className="hover:text-[#E5C99B] transition-colors cursor-pointer footer-legal-link">Terms of Service</a>
             {onOpenAdmin && (
               <button
                 type="button"

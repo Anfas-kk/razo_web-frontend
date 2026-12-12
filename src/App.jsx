@@ -4,6 +4,10 @@ import CinematicMasterExperience from './components/CinematicMasterExperience';
 import CategoryGrid from './components/CategoryGrid';
 import CategoryPage from './components/CategoryPage';
 import ProductDetailPage from './components/ProductDetailPage';
+import AboutPage from './components/AboutPage';
+import FaqPage from './components/FaqPage';
+import PrivacyPolicyPage from './components/PrivacyPolicyPage';
+import TermsOfServicePage from './components/TermsOfServicePage';
 import CraftsmanshipJourneyBanner from './components/CraftsmanshipJourneyBanner';
 import ProductGrid from './components/ProductGrid';
 import BespokeSection from './components/BespokeSection';
@@ -16,6 +20,20 @@ import SearchModal from './components/SearchModal';
 import AdminPanel from './components/admin/AdminPanel';
 import { useCatalog } from './context/CatalogContext';
 import { cancelSmoothScroll, scrollToElementById, smoothScrollToY, syncSmoothScroll, useSmoothScroll } from './utils/scroll';
+
+const INFO_PAGES = {
+  faq: { title: 'FAQ', hash: '#faq' },
+  about: { title: 'About Us', hash: '#about-us' },
+  privacy: { title: 'Privacy Policy', hash: '#privacy-policy' },
+  terms: { title: 'Terms of Service', hash: '#terms-of-service' },
+};
+
+function getInitialViewFromHash() {
+  if (typeof window === 'undefined') return 'home';
+  const hash = (window.location.hash || '').toLowerCase();
+  const matched = Object.entries(INFO_PAGES).find(([, cfg]) => cfg.hash === hash);
+  return matched ? matched[0] : 'home';
+}
 
 function checkIsAdminUrl() {
   if (typeof window === 'undefined') return false;
@@ -31,7 +49,7 @@ export default function App() {
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notification, setNotification] = useState(null);
-  const [currentView, setCurrentView] = useState('home');
+  const [currentView, setCurrentView] = useState(getInitialViewFromHash);
   useSmoothScroll(!isAdminRoute, { cinematicSteps: currentView === 'home' });
   const [previousView, setPreviousView] = useState('home');
   const [activeCategory, setActiveCategory] = useState('rings');
@@ -74,7 +92,8 @@ export default function App() {
     };
 
     if (!checkIsAdminUrl() && !window.history.state?.razoView) {
-      window.history.replaceState({ razoView: 'home' }, '');
+      const initialView = getInitialViewFromHash();
+      window.history.replaceState({ razoView: initialView }, '');
     }
 
     const handlePopState = (e) => {
@@ -119,6 +138,16 @@ export default function App() {
         setPreviousView(state.previousView || 'home');
         setSelectedProduct(prod);
         setCurrentView('product');
+        requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+          syncSmoothScroll(0);
+        });
+        return;
+      }
+
+      if (INFO_PAGES[state.razoView]) {
+        setPreviousView(state.previousView || 'home');
+        setCurrentView(state.razoView);
         requestAnimationFrame(() => {
           window.scrollTo(0, 0);
           syncSmoothScroll(0);
@@ -213,9 +242,29 @@ export default function App() {
     }
   }, []);
 
+  const handleOpenInfoPage = useCallback((pageId) => {
+    const page = INFO_PAGES[pageId];
+    if (!page) return;
+    cancelSmoothScroll();
+    saveCurrentScroll();
+    const prev = currentViewRef.current;
+    const returnView = INFO_PAGES[prev] ? previousView : prev;
+    setPreviousView(returnView);
+    setCurrentView(pageId);
+    window.history.pushState(
+      { razoView: pageId, previousView: returnView },
+      '',
+      page.hash
+    );
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      syncSmoothScroll(0);
+    });
+  }, [previousView, saveCurrentScroll]);
+
   const handleBack = useCallback(() => {
     cancelSmoothScroll();
-    if (currentViewRef.current === 'product') {
+    if (currentViewRef.current === 'product' || INFO_PAGES[currentViewRef.current]) {
       if (previousView === 'category') {
         const savedCatY = categoryScrollYRef.current;
         setCurrentView('category');
@@ -308,6 +357,28 @@ export default function App() {
           />
         )}
 
+        {currentView === 'about' && (
+          <AboutPage
+            onBack={handleBack}
+            onOpenConsultation={() => setConsultationModalOpen(true)}
+          />
+        )}
+
+        {currentView === 'faq' && (
+          <FaqPage
+            onBack={handleBack}
+            onOpenConsultation={() => setConsultationModalOpen(true)}
+          />
+        )}
+
+        {currentView === 'privacy' && (
+          <PrivacyPolicyPage onBack={handleBack} />
+        )}
+
+        {currentView === 'terms' && (
+          <TermsOfServicePage onBack={handleBack} />
+        )}
+
         <div id="razo-home-sections" className={currentView === 'home' ? 'block' : 'hidden'}>
           {/* Unified Cinematic Masterpiece Canvas Experience */}
           <CinematicMasterExperience
@@ -359,6 +430,7 @@ export default function App() {
         onOpenConsultation={() => setConsultationModalOpen(true)}
         onNavigateToSection={handleNavigateToSection}
         onSelectCategory={handleSelectCategory}
+        onOpenInfoPage={handleOpenInfoPage}
         onOpenAdmin={handleOpenAdmin}
       />
 

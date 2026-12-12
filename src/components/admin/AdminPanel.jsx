@@ -226,6 +226,7 @@ export default function AdminPanel({ onBackToSite }) {
             onEditProduct={(prod) => setProductFormModal({ open: true, product: prod, prefill: null })}
             onPreviewProduct={(prod) => setPreviewProduct(prod)}
             onDeleteProduct={(prod) => setConfirmDialog({ open: true, type: 'product', item: prod })}
+            onNotify={showToast}
           />
         )}
 
