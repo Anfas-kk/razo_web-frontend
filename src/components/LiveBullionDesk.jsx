@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner';
 import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -12,51 +13,12 @@ import {
 import { useScrollLock } from "../utils/scroll";
 import { apiUrl } from "../utils/adminApi";
 
-const FALLBACK_RATES = [
-  {
-    id: "24k",
-    karat: "24K Pure Gold",
-    purity: "999 Fineness",
-    price: 101760,
-    change: "+0.00%",
-    isPositive: true,
-    featured: false,
-  },
-  {
-    id: "22k",
-    karat: "22K Heritage Gold",
-    purity: "916 BIS Hallmarked",
-    price: 93280,
-    change: "+0.00%",
-    isPositive: true,
-    featured: true,
-  },
-  {
-    id: "18k",
-    karat: "18K Diamond Setting",
-    purity: "750 Hallmarked",
-    price: 76320,
-    change: "+0.00%",
-    isPositive: true,
-    featured: false,
-  },
-  {
-    id: "pt950",
-    karat: "Platinum 950",
-    purity: "Pt 950 Certified",
-    price: 34200,
-    change: "+0.00%",
-    isPositive: true,
-    featured: false,
-  },
-];
-
 const BULLION_SYNC_CHANNEL = "razo-bullion-sync";
 const BULLION_SYNC_KEY = "razo_bullion_sync_ts";
 
 export default function LiveBullionDesk() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [rates, setRates] = useState(FALLBACK_RATES);
+  const [rates, setRates] = useState([]);
   const [meta, setMeta] = useState({
     mode: "auto",
     source: "baseline",
@@ -69,6 +31,7 @@ export default function LiveBullionDesk() {
 
   const fetchRates = useCallback(async (forceRefresh = false) => {
     setIsRefreshing(true);
+    setRates([]);
     try {
       const endpoint = forceRefresh
         ? "api/bullion-rates?refresh=1"
@@ -144,10 +107,8 @@ export default function LiveBullionDesk() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModalOpen]);
 
-  const featuredRate =
-    rates.find((r) => r.id === "22k") ||
-    rates.find((r) => r.featured) ||
-    rates[0];
+  const featuredRate = rates.find(r=>r.id==="22k");
+  if (!featuredRate) return null;
 
   const timestampStr = meta.lastFetchedAt || meta.updatedAt;
   const formattedUpdated = timestampStr
@@ -181,7 +142,7 @@ export default function LiveBullionDesk() {
                     </span>
                   </div>
                   <h3 className="text-xl font-serif tracking-wide text-white">
-                    Today&apos;s Standard Gold &amp; Platinum Rates
+                    Standard Gold &amp; Platinum Rates
                   </h3>
                 </div>
 
@@ -195,9 +156,7 @@ export default function LiveBullionDesk() {
                       title="Refresh Live Market Rates"
                       aria-label="Refresh live market rates"
                     >
-                      <RefreshCw
-                        className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
-                      />
+                      {isRefreshing ? <LoadingSpinner size={16} /> : <RefreshCw className="w-4 h-4 " />}
                     </button>
                   )}
                   <button
@@ -269,7 +228,7 @@ export default function LiveBullionDesk() {
                   <span>
                     {meta.mode === "manual"
                       ? "Atelier board rate"
-                      : "Live market spot"}
+                      : "Last quoted rate"}
                     {formattedUpdated ? ` · Updated ${formattedUpdated}` : ""} •
                     Excludes GST &amp; making charges
                   </span>
@@ -290,11 +249,11 @@ export default function LiveBullionDesk() {
       {/* TOP LIVE BULLION TICKER BAR */}
       <div className="hidden bg-[#0B0D10] border-b border-white/10 text-neutral-300 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
-          {/* Left: Live Bullion Desk Pill Button */}
+          {/* Left: Bullion Desk Pill Button */}
           <button
             onClick={() => setIsModalOpen(true)}
             className="flex items-center gap-2 hover:text-amber-300 transition-colors cursor-pointer group"
-            aria-label="Open Live Bullion Desk Rates"
+            aria-label="Open Bullion Desk Rates"
           >
             {/* Pulsing Live Dot */}
             <span className="relative flex h-2 w-2">
@@ -303,7 +262,7 @@ export default function LiveBullionDesk() {
             </span>
 
             <span className="uppercase tracking-[0.18em] text-[10px] font-medium text-neutral-400 group-hover:text-neutral-200">
-              Live Bullion Desk
+              Bullion Desk
             </span>
 
             <span className="text-white/20">|</span>

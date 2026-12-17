@@ -1,3 +1,5 @@
+import WebsiteContactSettings from './WebsiteContactSettings';
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect } from 'react';
 import {
   Mail,
@@ -7,7 +9,6 @@ import {
   Eye,
   EyeOff,
   X,
-  Loader2,
   KeyRound,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/adminApi';
@@ -224,6 +225,8 @@ export default function AdminProfilePage({ adminUser, onProfileUpdated, onNotify
         </div>
       </section>
 
+      <WebsiteContactSettings onNotify={onNotify} />
+
       {/* Account Email Card */}
       <section className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
         <div className="border-b border-[#E5C99B]/15 pb-4">
@@ -388,7 +391,7 @@ export default function AdminProfilePage({ adminUser, onProfileUpdated, onNotify
                   disabled={savingEmail || !isEmailChanged}
                   className="px-5 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-50 disabled:cursor-not-allowed text-[#120719] text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
-                  {savingEmail && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {savingEmail && <LoadingSpinner size={14} />}
                   <span>Submit</span>
                 </button>
               </div>
@@ -494,7 +497,7 @@ export default function AdminProfilePage({ adminUser, onProfileUpdated, onNotify
                   disabled={savingPassword}
                   className="px-5 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-60 text-[#120719] text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
-                  {savingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {savingPassword && <LoadingSpinner size={14} />}
                   <span>Submit</span>
                 </button>
               </div>

@@ -129,12 +129,12 @@ export default function DuplicateCheckModal({
 
         <form onSubmit={handleCheckAndProceed} className="space-y-4">
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+            <label htmlFor="DuplicateCheckModal-name" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
               Product Name
             </label>
             <div className="relative">
               <Search className="w-4 h-4 text-[#E5C99B]/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
+              <input id="DuplicateCheckModal-name"
                 type="text"
                 autoFocus
                 value={name}
@@ -149,10 +149,10 @@ export default function DuplicateCheckModal({
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+            <label htmlFor="DuplicateCheckModal-sku" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
               Product Code / SKU
             </label>
-            <input
+            <input id="DuplicateCheckModal-sku"
               type="text"
               value={sku}
               onChange={(e) => {

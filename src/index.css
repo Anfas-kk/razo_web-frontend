@@ -179,3 +179,17 @@
     animation: none !important;
   }
 }
+@font-face{font-family:'Cormorant Garamond';src:url('@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2');font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Cinzel;src:url('@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2');font-weight:400 900;font-display:swap}
+body{font-family:'Plus Jakarta Sans',sans-serif}
+
+/* Preserve black and white endpoints while lifting midtone detail. */
+.hero-frame-canvas { filter: url("#razo-film-tone"); }
+#products img, #razo-collections img, .category-product-card img, .pdp-main-img {
+  filter: brightness(1.025) saturate(1.025);
+}
+@media (forced-colors: active) {
+  .hero-frame-canvas { filter: none; }
+}

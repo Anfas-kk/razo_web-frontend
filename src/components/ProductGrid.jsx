@@ -1,3 +1,5 @@
+import { displayPrice } from '../utils/pricing';
+import ProductChat from './ProductChat';
 import React, { useState, useRef } from 'react';
 import { Eye, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext';
@@ -164,7 +166,7 @@ export default function ProductGrid({
                 <div>
                   <div className="flex items-center justify-between text-[10px] text-[#E5C99B]/80 mb-1 font-mono uppercase tracking-wider">
                     <span>{product.sku}</span>
-                    <span>{product.specs?.metal?.split(' ')[0] || '18K'}</span>
+                    <span>{product.specs?.metal?.split(' ')[0]}</span>
                   </div>
 
                   <h3 className="font-cinzel text-xs sm:text-sm font-bold text-[#F6F1E8] group-hover:text-[#E5C99B] transition-colors line-clamp-1 mb-1 collection-title">
@@ -177,16 +179,17 @@ export default function ProductGrid({
                 </div>
 
                 {/* Price & View Cue */}
-                <div className="pt-3 border-t border-[#E5C99B]/15 flex items-center justify-between">
+                <div className="pt-3 border-t border-[#E5C99B]/15 flex flex-wrap gap-1 items-center justify-between">
                   <div>
                     <span className="font-cinzel font-bold text-xs sm:text-sm text-[#E5C99B]">
-                      {(currency === 'INR' ? product.price : (product.usdPrice || product.price)) || product.sku}
+                      {displayPrice(currency === 'USD' ? product.usdPrice : product.price, currency) || 'Price on request'}
                     </span>
                   </div>
 
                   <span className="text-[10px] uppercase tracking-[0.18em] text-[#F6F1E8]/55 group-hover:text-[#E5C99B] transition-colors font-medium">
                     View →
                   </span>
+                  <ProductChat product={product} price={displayPrice(currency === 'USD' ? product.usdPrice : product.price, currency)} />
                 </div>
               </div>
 

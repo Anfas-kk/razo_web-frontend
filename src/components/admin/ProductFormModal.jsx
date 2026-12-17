@@ -1,3 +1,5 @@
+import { displayPrice } from '../../utils/pricing';
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -5,7 +7,6 @@ import {
   Star,
   Trash2,
   Plus,
-  Loader2,
   ChevronDown,
   ChevronUp,
   Image as ImageIcon,
@@ -32,6 +33,7 @@ export default function ProductFormModal({
   const [showOptional, setShowOptional] = useState(false);
   const [subtitle, setSubtitle] = useState('');
   const [tag, setTag] = useState('');
+  const [usdPrice, setUsdPrice] = useState('');
   const [price, setPrice] = useState('');
   const [metal, setMetal] = useState('');
   const [diamondWeight, setDiamondWeight] = useState('');
@@ -65,7 +67,8 @@ export default function ProductFormModal({
 
       setSubtitle(editingProduct.subtitle || '');
       setTag(editingProduct.tag || '');
-      setPrice(editingProduct.price || '');
+      setUsdPrice(String(editingProduct.usdPrice ?? ''));
+      setPrice(String(editingProduct.price ?? ''));
       setMetal(editingProduct.specs?.metal || '');
       setDiamondWeight(editingProduct.specs?.diamondWeight || '');
       setCertification(editingProduct.specs?.certification || '');
@@ -79,6 +82,7 @@ export default function ProductFormModal({
 
       setSubtitle('');
       setTag('');
+      setUsdPrice('');
       setPrice('');
       setMetal('');
       setDiamondWeight('');
@@ -151,14 +155,21 @@ export default function ProductFormModal({
       return;
     }
 
+    const inr = displayPrice(price, 'INR');
+    const usd = displayPrice(usdPrice, 'USD');
+    if ((price.trim() && !inr) || (usdPrice.trim() && !usd)) {
+      setShowOptional(true);
+      setError('Enter a valid INR and USD amount with up to two decimal places, or leave the field blank.');
+      return;
+    }
+
     const chosenMain = mainImage && gallery.includes(mainImage) ? mainImage : gallery[0];
 
-    const mergedSpecs = {
-      ...(editingProduct?.specs || {}),
-      ...(metal.trim() ? { metal: metal.trim() } : {}),
-      ...(diamondWeight.trim() ? { diamondWeight: diamondWeight.trim() } : {}),
-      ...(certification.trim() ? { certification: certification.trim() } : {}),
-    };
+    const mergedSpecs = { ...editingProduct?.specs };
+    for (const [field, value] of Object.entries({ metal, diamondWeight, certification })) {
+      if (value.trim()) mergedSpecs[field] = value.trim();
+      else delete mergedSpecs[field];
+    }
 
     const payload = {
       name: name.trim(),
@@ -169,8 +180,9 @@ export default function ProductFormModal({
       image: chosenMain,
       subtitle: subtitle.trim(),
       tag: tag.trim(),
-      price: price.trim(),
-      ...(Object.keys(mergedSpecs).length > 0 ? { specs: mergedSpecs } : {}),
+      price: inr,
+      usdPrice: usd,
+      specs: mergedSpecs,
     };
 
     setSaving(true);
@@ -229,10 +241,10 @@ export default function ProductFormModal({
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+              <label htmlFor="product-name" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
                 Product Name *
               </label>
-              <input
+              <input id="product-name"
                 type="text"
                 required
                 value={name}
@@ -243,10 +255,10 @@ export default function ProductFormModal({
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+              <label htmlFor="product-sku" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
                 Product Code / SKU *
               </label>
-              <input
+              <input id="product-sku"
                 type="text"
                 required
                 value={sku}
@@ -258,10 +270,10 @@ export default function ProductFormModal({
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+            <label htmlFor="product-category" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
               Category *
             </label>
-            <select
+            <select id="product-category"
               required
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -279,10 +291,10 @@ export default function ProductFormModal({
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
+            <label htmlFor="product-description" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-1.5">
               Description *
             </label>
-            <textarea
+            <textarea id="product-description"
               rows={3}
               required
               value={description}
@@ -295,7 +307,7 @@ export default function ProductFormModal({
           {/* Multiple Product Images & Main Image Selection */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold">
+              <label htmlFor="product-images" className="text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold">
                 Product Images * <span className="text-[#F6F1E8]/50 normal-case tracking-normal">(At least 1 required · Click star to select Main Image)</span>
               </label>
               <span className="text-[11px] text-[#E5C99B]/80 font-mono">
@@ -303,7 +315,7 @@ export default function ProductFormModal({
               </span>
             </div>
 
-            <input
+            <input id="product-images"
               ref={fileInputRef}
               type="file"
               multiple
@@ -321,7 +333,7 @@ export default function ProductFormModal({
                   className="w-full py-8 border border-dashed border-[#E5C99B]/35 hover:border-[#E5C99B] rounded-xl flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer"
                 >
                   {uploading ? (
-                    <Loader2 className="w-7 h-7 text-[#E5C99B] animate-spin" />
+                    <LoadingSpinner size={28} />
                   ) : (
                     <ImageIcon className="w-8 h-8 text-[#E5C99B]/60" />
                   )}
@@ -388,7 +400,7 @@ export default function ProductFormModal({
                       className="aspect-square rounded-xl border border-dashed border-[#E5C99B]/35 hover:border-[#E5C99B] bg-[#160822]/60 hover:bg-[#1E0B2D] flex flex-col items-center justify-center gap-1.5 text-[#E5C99B] transition-colors cursor-pointer"
                     >
                       {uploading ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <LoadingSpinner size={20} />
                       ) : (
                         <Plus className="w-5 h-5" />
                       )}
@@ -431,10 +443,10 @@ export default function ProductFormModal({
             {showOptional && (
               <div className="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-[#E5C99B]/10">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                  <label htmlFor="product-subtitle" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
                     Subtitle
                   </label>
-                  <input
+                  <input id="product-subtitle"
                     type="text"
                     value={subtitle}
                     onChange={(e) => setSubtitle(e.target.value)}
@@ -443,10 +455,10 @@ export default function ProductFormModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                  <label htmlFor="product-tag" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
                     Badge Tag
                   </label>
-                  <input
+                  <input id="product-tag"
                     type="text"
                     value={tag}
                     onChange={(e) => setTag(e.target.value)}
@@ -455,10 +467,10 @@ export default function ProductFormModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
-                    Display Valuation (Optional)
+                  <label htmlFor="product-price" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                    INR price (optional)
                   </label>
-                  <input
+                  <input id="product-price"
                     type="text"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
@@ -467,10 +479,22 @@ export default function ProductFormModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                  <label htmlFor="product-usdPrice" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                    USD price (optional)
+                  </label>
+                  <input id="product-usdPrice"
+                    type="text"
+                    value={usdPrice}
+                    onChange={(e) => setUsdPrice(e.target.value)}
+                    placeholder="e.g., $ 1,750.50"
+                    className="w-full px-3 py-2 rounded-lg bg-[#160822] border border-[#E5C99B]/20 text-xs text-[#F6F1E8] focus:outline-none focus:border-[#E5C99B]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="product-metal" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
                     Metal
                   </label>
-                  <input
+                  <input id="product-metal"
                     type="text"
                     value={metal}
                     onChange={(e) => setMetal(e.target.value)}
@@ -479,10 +503,10 @@ export default function ProductFormModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                  <label htmlFor="product-diamondWeight" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
                     Diamond Weight
                   </label>
-                  <input
+                  <input id="product-diamondWeight"
                     type="text"
                     value={diamondWeight}
                     onChange={(e) => setDiamondWeight(e.target.value)}
@@ -491,10 +515,10 @@ export default function ProductFormModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
+                  <label htmlFor="product-certification" className="block text-[10px] uppercase tracking-wider text-[#F6F1E8]/60 mb-1">
                     Certification
                   </label>
-                  <input
+                  <input id="product-certification"
                     type="text"
                     value={certification}
                     onChange={(e) => setCertification(e.target.value)}
@@ -519,7 +543,7 @@ export default function ProductFormModal({
               disabled={saving || uploading}
               className="px-6 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-60 text-[#120719] text-xs font-bold uppercase tracking-[0.15em] flex items-center gap-2 cursor-pointer"
             >
-              {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {saving && <LoadingSpinner size={14} />}
               <span>{editingProduct ? 'Save Product' : 'Add Product'}</span>
             </button>
           </div>

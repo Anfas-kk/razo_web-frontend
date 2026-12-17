@@ -1,3 +1,4 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   History,
@@ -9,7 +10,6 @@ import {
   X,
   Calendar,
   Clock,
-  Loader2,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/adminApi';
 
@@ -115,7 +115,7 @@ export default function AdminHistoryPage({ syncVersion }) {
             disabled={loading}
             className="self-start md:self-auto px-4 py-2 rounded-xl bg-[#0D0315] hover:bg-[#220E33] border border-[#E5C99B]/30 text-xs font-semibold text-[#E5C99B] inline-flex items-center gap-2 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? <LoadingSpinner size={14} /> : <RefreshCw className="w-3.5 h-3.5 " />}
             <span>Refresh Log</span>
           </button>
         </div>
@@ -179,7 +179,7 @@ export default function AdminHistoryPage({ syncVersion }) {
       <section className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl overflow-hidden shadow-xl">
         {loading && entries.length === 0 ? (
           <div className="p-12 flex flex-col items-center justify-center gap-3 text-[#E5C99B]">
-            <Loader2 className="w-6 h-6 animate-spin" />
+            <LoadingSpinner size={24} />
             <span className="text-xs uppercase tracking-wider">Loading history log...</span>
           </div>
         ) : filteredEntries.length === 0 ? (

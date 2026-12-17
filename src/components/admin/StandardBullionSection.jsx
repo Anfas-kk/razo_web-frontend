@@ -1,3 +1,4 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   TrendingUp,
@@ -10,7 +11,6 @@ import {
   Clock,
   Info,
   X,
-  Loader2,
   RotateCcw,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/adminApi';
@@ -67,21 +67,47 @@ export default function StandardBullionSection({ onNotify }) {
   const [ibjaHistoryError, setIbjaHistoryError] = useState(null);
   const [historyFilter, setHistoryFilter] = useState({ metal: 'gold', purity: '916', days: 30 });
 
-  const loadRates = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiRequest('api/admin/standard-bullion');
-      setData(res);
-    } catch (err) {
-      onNotify?.(err.message || "Failed to load today's standard bullion rates.", 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [onNotify]);
+  const requestVersion = React.useRef(0);
+  const [pollFailed, setPollFailed] = useState(false);
+
+  function applyResponse(response) {
+    requestVersion.current++;
+    setPollFailed(false);
+    setData(response);
+  }
 
   useEffect(() => {
+    let pending = null;
+    async function loadRates() {
+      if (pending || document.hidden) return;
+      const version = requestVersion.current;
+      const controller = new AbortController();
+      pending = controller;
+      try {
+        const response = await apiRequest('api/admin/standard-bullion', {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted && version === requestVersion.current) {
+          applyResponse(response);
+        }
+      } catch {
+        if (!controller.signal.aborted && version === requestVersion.current) setPollFailed(true);
+      } finally {
+        pending = null;
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
     loadRates();
-  }, [loadRates]);
+    const timer = setInterval(loadRates, 60_000);
+    document.addEventListener('visibilitychange', loadRates);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', loadRates);
+      pending?.abort();
+    };
+  }, []);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
@@ -89,7 +115,7 @@ export default function StandardBullionSection({ onNotify }) {
       const res = await apiRequest('api/admin/standard-bullion/refresh', {
         method: 'POST',
       });
-      setData(res);
+      applyResponse(res);
       if (res.ok) {
         onNotify?.('Synchronized latest IBJA benchmark reference rates.');
       } else {
@@ -209,7 +235,7 @@ export default function StandardBullionSection({ onNotify }) {
           note,
         },
       });
-      setData(res);
+      applyResponse(res);
       setOverrideModal({
         open: false,
         slot: null,
@@ -237,7 +263,7 @@ export default function StandardBullionSection({ onNotify }) {
         method: 'POST',
         body: { slotKey, action },
       });
-      setData(res);
+      applyResponse(res);
       onNotify?.(
         action === 'revert_reference'
           ? 'Reverted to unapproved IBJA reference rate.'
@@ -329,7 +355,7 @@ export default function StandardBullionSection({ onNotify }) {
             disabled={refreshing || loading}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-55 text-[#120719] text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? <LoadingSpinner size={14} /> : <RefreshCw className="w-3.5 h-3.5 " />}
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
         </div>
@@ -347,18 +373,19 @@ export default function StandardBullionSection({ onNotify }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0 font-mono text-[10px] text-[#E5C99B]/85">
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            Source Updated: {formatTimestamp(data?.sourceUpdatedAt)}
+            Benchmark: {data?.sourceUpdatedAt?.length === 10 ? data.sourceUpdatedAt : formatTimestamp(data?.sourceUpdatedAt)} {data?.session}
           </span>
+          <span>Auto-check every {Math.round((data?.refreshIntervalMs || 300000) / 60000)} min</span>
           <span>Last Sync: {formatTimestamp(data?.lastSyncedAt)}</span>
         </div>
       </div>
 
       {/* Stale / Unavailable Warning Banner */}
-      {!loading && (data?.fetchError || isStaleOrUnavailable) && (
+      {!loading && (pollFailed || data?.fetchError || isStaleOrUnavailable) && (
         <div className="mx-5 sm:mx-6 mt-5 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 flex items-center gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>
-            {data?.fetchError
+            {pollFailed ? 'Unable to check rates. Displayed prices may be outdated. Retrying automatically.' : data?.fetchError
               ? `India Bullion API unavailable (${data.fetchError}). Displaying last cached rates.`
               : 'Displayed rates may be stale. Click Refresh to synchronize latest IBJA benchmark data.'}
           </span>
@@ -368,7 +395,7 @@ export default function StandardBullionSection({ onNotify }) {
       {/* Rate Cards Grid */}
       {loading ? (
         <div className="p-10 flex flex-col items-center justify-center gap-3 text-[#E5C99B]">
-          <Loader2 className="w-6 h-6 animate-spin" />
+          <LoadingSpinner size={24} />
           <span className="text-xs uppercase tracking-[0.2em]">Loading Standard Rates...</span>
         </div>
       ) : (
@@ -553,7 +580,7 @@ export default function StandardBullionSection({ onNotify }) {
 
           {historyLoading ? (
             <div className="py-6 flex items-center justify-center gap-2 text-xs text-[#E5C99B]">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <LoadingSpinner size={16} />
               <span>Loading history...</span>
             </div>
           ) : (
@@ -768,7 +795,7 @@ export default function StandardBullionSection({ onNotify }) {
                   disabled={overrideModal.saving}
                   className="px-5 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-60 text-[#120719] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
                 >
-                  {overrideModal.saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {overrideModal.saving && <LoadingSpinner size={14} />}
                   <span>Approve Override</span>
                 </button>
               </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Search, Sparkles, ArrowRight } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext';
+import { displayPrice } from '../utils/pricing';
 import { useScrollLock } from '../utils/scroll';
 
 export default function SearchModal({ isOpen, onClose, onSelectProduct }) {
@@ -93,7 +94,7 @@ export default function SearchModal({ isOpen, onClose, onSelectProduct }) {
                 </div>
 
                 <div className="flex items-center gap-3 search-result-price-wrap">
-                  <span className="font-bold text-xs sm:text-sm text-[#E9C885] search-result-price">{product.price || product.sku}</span>
+                  <span className="font-bold text-xs sm:text-sm text-[#E9C885] search-result-price">{displayPrice(product.price, 'INR') || 'Price on request'}</span>
                   <ArrowRight className="w-4 h-4 text-[#E9C885] group-hover:translate-x-1 transition-transform search-result-arrow" />
                 </div>
               </div>

@@ -79,7 +79,7 @@ export default function BespokeSection({ onOpenConsultation }) {
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-[#E5C99B] flex-shrink-0 mt-0.5" />
                 <span className="text-xs text-[#F6F1E8]/80">
-                  <strong className="text-[#E5C99B]">Private Viewing Suite:</strong> One-on-one consultation at our Mananchira flagship studio or encrypted video.
+                  <strong className="text-[#E5C99B]">Private Viewing Suite:</strong> One-on-one consultation at our flagship studio or encrypted video.
                 </span>
               </div>
             </div>

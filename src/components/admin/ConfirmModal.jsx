@@ -1,5 +1,6 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, X, Loader2 } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 
 export default function ConfirmModal({
   isOpen,
@@ -133,7 +134,7 @@ export default function ConfirmModal({
                 : 'bg-[#E5C99B] hover:bg-[#F2DFBE] text-[#120719]'
             }`}
           >
-            {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {submitting && <LoadingSpinner size={14} />}
             <span>{confirmLabel}</span>
           </button>
         </div>

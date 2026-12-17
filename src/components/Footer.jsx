@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { BRAND_INFO } from '../data/products';
+import { useCatalog } from '../context/CatalogContext';
 import { assetUrl } from '../utils/assetUrl';
 import { smoothScrollToY } from '../utils/scroll';
+
+const profiles = [
+  ['Instagram', 'instagram.com', import.meta.env.VITE_INSTAGRAM_URL],
+  ['LinkedIn', 'linkedin.com', import.meta.env.VITE_LINKEDIN_URL],
+  ['Facebook', 'facebook.com', import.meta.env.VITE_FACEBOOK_URL],
+].filter(([, domain, href]) => {
+  if (!href || !URL.canParse(href)) return false;
+  const url = new URL(href);
+  return url.protocol === 'https:' && url.hostname.replace(/^www\./, '') === domain && url.pathname.length > 1;
+});
 
 export default function Footer({
   onOpenConsultation,
@@ -12,6 +22,7 @@ export default function Footer({
   onOpenAdmin,
   currentView
 }) {
+  const { brandInfo: BRAND_INFO } = useCatalog();
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -77,10 +88,10 @@ export default function Footer({
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 relative z-10 footer-container">
         
         {/* Main Footer Columns (Brand, Explore, About, Social) */}
-        <div className="grid grid-cols-3 min-[1026px]:grid-cols-12 gap-x-4 sm:gap-x-8 gap-y-10 min-[1026px]:gap-12 pb-16 border-b border-[#E5C99B]/15 footer-main-grid">
+        <div className={`grid ${profiles.length ? 'grid-cols-3' : 'grid-cols-2'} min-[1026px]:grid-cols-12 gap-x-4 sm:gap-x-8 gap-y-10 min-[1026px]:gap-12 pb-16 border-b border-[#E5C99B]/15 footer-main-grid`}>
           
           {/* Brand Column (Top full-width <=1025px, Left 6 Cols >=1026px) */}
-          <div className="col-span-3 min-[1026px]:col-span-6 space-y-4 footer-brand-col">
+          <div className={"space-y-4 footer-brand-col " + (profiles.length ? "col-span-3 min-[1026px]:col-span-6" : "col-span-2 min-[1026px]:col-span-8")}>
             <div className="flex items-center gap-3 footer-brand-header">
               <img 
                 src={assetUrl('/assets/razo_logo_transparent.webp')} 
@@ -102,7 +113,7 @@ export default function Footer({
             </p>
 
             <div className="text-[11px] text-[#E5C99B]/70 pt-2 font-mono footer-brand-atelier">
-              Atelier: 2nd Floor, PK Commercial Complex, Mananchira, Kozhikode
+              Atelier: {['line1', 'line2', 'city', 'state', 'pincode', 'country'].map(key => BRAND_INFO.address[key]).filter(Boolean).join(', ')}
             </div>
           </div>
 
@@ -133,17 +144,16 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Social Column (2 Cols on Desktop) */}
-          <div className="col-span-1 min-[1026px]:col-span-2 space-y-4 footer-social-col">
-            <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5C99B] footer-col-heading">
-              Social
-            </h4>
-            <ul className="space-y-2 text-xs text-[#F6F1E8]/70 font-sans footer-links-list">
-              <li className="footer-link-item"><a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Instagram</a></li>
-              <li className="footer-link-item"><a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-[#E5C99B] transition-colors footer-link-anchor">LinkedIn</a></li>
-              <li className="footer-link-item"><a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-[#E5C99B] transition-colors footer-link-anchor">Facebook</a></li>
-            </ul>
-          </div>
+          {profiles.length > 0 && (
+            <div className="col-span-1 min-[1026px]:col-span-2 space-y-4 footer-social-col">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5C99B]">Social</h4>
+              <ul className="space-y-2 text-xs text-[#F6F1E8]/70">
+                {profiles.map(([label, , href]) => (
+                  <li key={label}><a href={href} target="_blank" rel="noreferrer" className="hover:text-[#E5C99B]">{label}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
 
         </div>
 

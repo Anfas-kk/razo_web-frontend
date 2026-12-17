@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -44,6 +45,7 @@ export default function CinematicMasterExperience({
   const lastRenderedProgressRef = useRef(-1);
   const animRafRef = useRef(null);
   const lastTickTimeRef = useRef(0);
+  const requestFrames = useRef(null);
   const currentFrameRef = useRef(0);
   const lastDrawnFrameRef = useRef(-1);
   const isActiveRef = useRef(isActive);
@@ -249,15 +251,26 @@ export default function CinematicMasterExperience({
       }
     };
     for (let i = 0; i < INITIAL_READY_FRAMES; i++) enqueue(i);
-    for (let i = 10; i < TOTAL_FRAMES; i += 10) enqueue(i);
-    for (let i = 0; i < TOTAL_FRAMES; i++) enqueue(i);
-
-    let cursor = 0;
-    const CONCURRENCY = 6;
-
-    const loadNext = () => {
-      if (cancelled || cursor >= queue.length) return;
-      const idx = queue[cursor++];
+    // Warm the next chapter and fill intermediate frames progressively.
+    let horizon = -1;
+    let inflight = 0;
+    const concurrency = isMobile ? 4 : 6;
+    const pump = () => {
+      while (!cancelled && inflight < concurrency && queue.length) {
+        inflight++;
+        loadNext(queue.shift());
+      }
+    };
+    requestFrames.current = (frame) => {
+      const end = frame < 4 ? 45 : frame < 51 ? 105 : 159;
+      if (end <= horizon) return;
+      enqueue(end);
+      for (let i = horizon + 1; i <= end; i += 3) enqueue(i);
+      for (let i = horizon + 1; i <= end; i++) enqueue(i);
+      horizon = end;
+      pump();
+    };
+    const loadNext = (idx) => {
       const img = new Image();
       const numStr = String(idx).padStart(3, '0');
       img.decoding = 'async';
@@ -284,7 +297,8 @@ export default function CinematicMasterExperience({
         if (idx === 0) {
           drawFrameOnCanvas(currentFrameRef.current);
         }
-        loadNext();
+        inflight--;
+        pump();
       };
 
       const handleLoad = () => {
@@ -302,12 +316,11 @@ export default function CinematicMasterExperience({
       img.src = assetUrl(`${folder}/frame_${numStr}.webp`);
     };
 
-    for (let w = 0; w < CONCURRENCY; w++) {
-      loadNext();
-    }
+    requestFrames.current(currentFrameRef.current);
 
     cleanupLoaderRef.current = () => {
       cancelled = true;
+      requestFrames.current = null;
       if (loadedFolderRef.current === folder) {
         loadedFolderRef.current = null;
       }
@@ -321,6 +334,7 @@ export default function CinematicMasterExperience({
   }, [drawFrameOnCanvas]);
 
   useEffect(() => {
+    if (!isActive) return;
     measureCanvas();
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     loadFramesForViewport(isMobile);
@@ -330,7 +344,7 @@ export default function CinematicMasterExperience({
         cleanupLoaderRef.current = null;
       }
     };
-  }, [loadFramesForViewport, measureCanvas]);
+  }, [isActive, loadFramesForViewport, measureCanvas]);
 
   // Draw initial frame as soon as ready
   useEffect(() => {
@@ -623,6 +637,7 @@ export default function CinematicMasterExperience({
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           if (!isActiveRef.current) return;
+          requestFrames.current?.(Math.round(self.progress * (TOTAL_FRAMES - 1)));
           targetProgressRef.current = self.progress;
           scheduleRenderLoop();
         }
@@ -704,6 +719,16 @@ export default function CinematicMasterExperience({
 
   return (
     <div id="razo-hero-outer-boundary" className="relative w-full">
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="razo-film-tone" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              {["R","G","B"].map(channel => React.createElement("feFunc"+channel, {key: channel, type: "table", tableValues: "0 .098 .198 .306 .422 .536 .645 .745 .838 .922 1"}))}
+            </feComponentTransfer>
+            <feColorMatrix type="saturate" values="1.035" />
+          </filter>
+        </defs>
+      </svg>
       <section
         ref={containerRef}
         id="razo-hero"
@@ -753,9 +778,9 @@ export default function CinematicMasterExperience({
         {/* Loading overlay while frames cache */}
         {!initialLoaded && (
           <div className="absolute inset-0 bg-[#120719] flex flex-col items-center justify-center z-50">
-            <div className="w-12 h-12 border-2 border-[#E5C99B]/20 border-t-[#E5C99B] rounded-full animate-spin mb-4" />
+            <LoadingSpinner size={48} className="mb-4" />
             <span className="font-cinzel text-xs tracking-[0.3em] text-[#E5C99B] uppercase">
-              Initializing Master Film · {loadPercentage}%
+              Initializing Master Film &middot; {loadPercentage}%
             </span>
             <span className="text-[11px] text-[#F6F1E8]/50 mt-1 font-sans">
               Calibrating continuous camera optics & frame sequence...

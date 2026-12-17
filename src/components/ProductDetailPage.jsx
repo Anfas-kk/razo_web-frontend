@@ -10,6 +10,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext';
+import { productSpecs } from '../utils/productSpecs';
 
 export default function ProductDetailPage({ 
   product, 
@@ -40,6 +41,8 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     setActiveImageIndex(0);
+    setSizeDropdownOpen(false);
+    setSelectedSize('Select Size');
   }, [product?.id]);
 
   if (!product) return null;
@@ -47,13 +50,11 @@ export default function ProductDetailPage({
   const categoryMatch = categories.find((c) => c.id === product.category);
   const categoryLabel = categoryMatch?.name || (product.category
     ? product.category.charAt(0).toUpperCase() + product.category.slice(1)
-    : "Rings");
+    : "Collection");
 
-  const displayTitle = product.name === "The Celestial Solitaire Diamond Ring" 
-    ? "The Solitaire" 
-    : product.name;
-
-  const displaySubtitle = product.subtitle || "A timeless classic, reimagined.";
+  const displayTitle = product.name;
+  const rows = productSpecs(product.specs);
+  const displaySubtitle = product.subtitle;
 
   const ringSizes = [
     "Size 5 (15.7 mm)",
@@ -227,58 +228,50 @@ export default function ProductDetailPage({
                 </span>
               </div>
 
-              {/* Row 2: Metal */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E5C99B]/10">
-                <span className="text-[#F6F1E8]/60 font-sans tracking-wider text-xs">Metal</span>
-                <span className="text-[#F6F1E8] font-medium tracking-wide">
-                  {product.specs?.metal?.includes('Platinum') ? 'Premium Metal' : (product.specs?.metal || 'Premium Metal')}
-                </span>
-              </div>
-
-              {/* Row 2: Diamond */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E5C99B]/10">
-                <span className="text-[#F6F1E8]/60 font-sans tracking-wider text-xs">Diamond</span>
-                <span className="text-[#F6F1E8] font-medium tracking-wide">
-                  {product.specs?.cut ? 'Brilliant Cut' : 'Brilliant Cut'}
-                </span>
-              </div>
-
-              {/* Row 3: Size with Dropdown */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E5C99B]/10 relative">
-                <span className="text-[#F6F1E8]/60 font-sans tracking-wider text-xs">Size</span>
-                
-                <div className="relative">
-                  <button
-                    id="razo-size-select-btn"
-                    onClick={() => setSizeDropdownOpen(!sizeDropdownOpen)}
-                    className="inline-flex items-center justify-between gap-3 px-3.5 py-1.5 rounded border border-[#E5C99B]/35 hover:border-[#E5C99B] bg-[#14061F] text-xs text-[#F6F1E8] tracking-wider transition-colors cursor-pointer"
-                  >
-                    <span>{selectedSize}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#E5C99B]" />
-                  </button>
-
-                  {sizeDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-1.5 w-48 rounded-lg bg-[#1A0A26] border border-[#E5C99B]/35 shadow-2xl py-1.5 z-50">
-                      {ringSizes.map((size) => (
-                        <button
-                          key={size}
-                          onClick={() => {
-                            setSelectedSize(size);
-                            setSizeDropdownOpen(false);
-                          }}
-                          className={`w-full text-left px-3.5 py-2 text-xs font-sans transition-colors cursor-pointer ${
-                            selectedSize === size 
-                              ? 'text-[#E5C99B] bg-[#2A0E3D] font-medium' 
-                              : 'text-[#F6F1E8]/75 hover:text-[#E5C99B] hover:bg-[#2A0E3D]/50'
-                          }`}
-                        >
-                          {size}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+              {rows.slice(0, 2).map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#E5C99B]/10">
+                  <span className="text-[#F6F1E8]/60 text-xs">{label}</span>
+                  <span className="text-right break-words min-w-0 font-medium">{value}</span>
                 </div>
-              </div>
+              ))}
+
+              {product.category === 'rings' && (
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#E5C99B]/10 relative">
+                  <span className="text-[#F6F1E8]/60 font-sans tracking-wider text-xs">Size</span>
+
+                  <div className="relative">
+                    <button
+                      id="razo-size-select-btn"
+                      onClick={() => setSizeDropdownOpen(!sizeDropdownOpen)}
+                      className="inline-flex items-center justify-between gap-3 px-3.5 py-1.5 rounded border border-[#E5C99B]/35 hover:border-[#E5C99B] bg-[#14061F] text-xs text-[#F6F1E8] tracking-wider transition-colors cursor-pointer"
+                    >
+                      <span>{selectedSize}</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#E5C99B]" />
+                    </button>
+
+                    {sizeDropdownOpen && (
+                      <div className="absolute right-0 top-full mt-1.5 w-48 rounded-lg bg-[#1A0A26] border border-[#E5C99B]/35 shadow-2xl py-1.5 z-50">
+                        {ringSizes.map((size) => (
+                          <button
+                            key={size}
+                            onClick={() => {
+                              setSelectedSize(size);
+                              setSizeDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 text-xs font-sans transition-colors cursor-pointer ${
+                              selectedSize === size
+                                ? 'text-[#E5C99B] bg-[#2A0E3D] font-medium'
+                                : 'text-[#F6F1E8]/75 hover:text-[#E5C99B] hover:bg-[#2A0E3D]/50'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 6. Exactly 3 Trust Icons in One Horizontal Line matching Mockup */}
@@ -338,11 +331,9 @@ export default function ProductDetailPage({
                 </button>
                 {detailsOpen && (
                   <div className="pt-2 text-xs sm:text-sm text-[#F6F1E8]/75 space-y-1.5 font-sans">
-                    <p><strong>Metal:</strong> {product.specs?.metal || '950 Platinum / 18K White Gold'}</p>
-                    <p><strong>Diamond Weight:</strong> {product.specs?.diamondWeight || '1.02 CT'}</p>
-                    <p><strong>Clarity & Color:</strong> {product.specs?.clarity || 'VVS1'} · {product.specs?.color || 'D Colorless'}</p>
-                    <p><strong>Gross Weight:</strong> {product.specs?.grossWeight || '2.840 GM'}</p>
-                    <p><strong>Certification:</strong> {product.specs?.certification || 'GIA Certified'}</p>
+                    {rows.length ? rows.map(([label, value]) => (
+                      <p key={label} className="break-words"><strong>{label}:</strong> {value}</p>
+                    )) : <p>Contact the atelier for specifications.</p>}
                   </div>
                 )}
               </div>

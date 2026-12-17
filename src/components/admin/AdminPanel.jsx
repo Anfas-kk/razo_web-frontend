@@ -1,10 +1,12 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
 import { apiRequest } from '../../utils/adminApi';
 import AdminLogin from './AdminLogin';
 import AdminLayout from './AdminLayout';
 import AdminDashboard from './AdminDashboard';
+import EnquiryInbox from './EnquiryInbox';
 import AdminProductsPage from './AdminProductsPage';
 import AdminCategoryProductsPage from './AdminCategoryProductsPage';
 import AdminBullionPage from './AdminBullionPage';
@@ -124,7 +126,7 @@ export default function AdminPanel({ onBackToSite }) {
   if (checkingSession) {
     return (
       <div className="min-h-screen bg-[#0D0315] text-[#E5C99B] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 animate-spin" />
+        <LoadingSpinner size={28} />
         <span className="text-xs uppercase tracking-[0.2em]">Verifying Admin Session...</span>
       </div>
     );
@@ -145,16 +147,7 @@ export default function AdminPanel({ onBackToSite }) {
   }
 
   const activeCategoryObj = categories.find((c) => c.id === selectedCategoryId) || null;
-  const sidebarTab =
-    adminView === 'dashboard'
-      ? 'dashboard'
-      : adminView === 'bullion'
-        ? 'bullion'
-        : adminView === 'history'
-          ? 'history'
-          : adminView === 'profile'
-            ? 'profile'
-            : 'products';
+  const sidebarTab = adminView === 'category' ? 'products' : adminView;
 
   const pageTitle =
     adminView === 'dashboard'
@@ -207,8 +200,8 @@ export default function AdminPanel({ onBackToSite }) {
           setAdminView(tab);
           if (tab !== 'category') setSelectedCategoryId(null);
         }}
-        pageTitle={pageTitle}
-        pageSubtitle={pageSubtitle}
+        pageTitle={adminView === 'enquiries' ? 'Enquiries' : pageTitle}
+        pageSubtitle={adminView === 'enquiries' ? 'Private viewing and custom design requests' : pageSubtitle}
         adminUser={adminUser}
         onLogout={handleLogout}
         onBackToSite={onBackToSite}
@@ -221,6 +214,7 @@ export default function AdminPanel({ onBackToSite }) {
             products={products}
             onOpenCategoryPage={handleOpenCategoryPage}
             onNavigateProducts={() => setAdminView('products')}
+            onNavigateEnquiries={() => setAdminView('enquiries')}
             onAddCategory={() => setCategoryModal({ open: true, category: null })}
             onAddProduct={() => handleOpenAddProduct()}
             onEditProduct={(prod) => setProductFormModal({ open: true, product: prod, prefill: null })}
@@ -229,6 +223,8 @@ export default function AdminPanel({ onBackToSite }) {
             onNotify={showToast}
           />
         )}
+
+        {adminView === 'enquiries' && <EnquiryInbox />}
 
         {adminView === 'products' && (
           <AdminProductsPage

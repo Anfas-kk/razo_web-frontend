@@ -133,11 +133,10 @@ export default function AboutSection() {
               <video
                 ref={videoRef}
                 src={assetUrl('/assets/story/VN20261202_154911.mp4')}
-                autoPlay
                 loop
                 muted
                 playsInline
-                preload="metadata"
+                preload="none"
                 aria-label="RAZO DIAMONDS Atelier Craftsmanship Story Film"
                 className="w-full h-full object-cover object-center scale-[1.03] brightness-[0.95] contrast-[1.08] saturate-[0.82] transition-transform duration-700 group-hover:scale-[1.05] about-story-video"
               />

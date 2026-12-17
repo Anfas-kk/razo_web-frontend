@@ -218,7 +218,7 @@ export default function AboutPage({ onBack, onOpenConsultation }) {
                 {BRAND_INFO?.address?.line2 || '61/855, Cherooty Rd, Mananchira'},{' '}
                 {BRAND_INFO?.address?.city || 'Kozhikode'},{' '}
                 {BRAND_INFO?.address?.state || 'Kerala'} —{' '}
-                {BRAND_INFO?.address?.pincode || '673032'}
+                {BRAND_INFO?.address?.pincode || '673032'}, {BRAND_INFO.address.country}
               </p>
             </div>
 

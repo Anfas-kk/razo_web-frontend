@@ -1,5 +1,6 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState } from 'react';
-import { Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck, Loader2 } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
 import { apiRequest } from '../../utils/adminApi';
 
@@ -145,7 +146,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite, apiUnavailabl
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <LoadingSpinner size={16} />
                   <span>Verifying Access...</span>
                 </>
               ) : (

@@ -1,3 +1,5 @@
+import { sortedProducts, displayPrice } from '../utils/pricing';
+import ProductChat from './ProductChat';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext';
@@ -5,6 +7,7 @@ import { smoothScrollToY, useRevealOnScroll } from '../utils/scroll';
 
 export default function CategoryPage({
   initialCategory = "rings",
+  onCategoryChange,
   onBackToHome,
   onSelectProduct,
   onOpenConsultation
@@ -22,7 +25,7 @@ export default function CategoryPage({
   }, [initialCategory]);
 
   const categories = useMemo(() => {
-    return catalogCategories.map((cat) => ({
+    return [{id:"all",name:"All pieces",title:"All collections",tagline:"Explore the complete RAZO collection."},...catalogCategories.filter(c=>c.id!=="all")].map((cat) => ({
       id: cat.id,
       label: cat.name,
       title: cat.title || cat.name?.toUpperCase(),
@@ -41,25 +44,11 @@ export default function CategoryPage({
 
   // Filter products by category
   const filteredProducts = useMemo(() => {
-    let prods = activeCategory === "all"
+    const prods = activeCategory === "all"
       ? PRODUCTS
       : PRODUCTS.filter(p => p.category === activeCategory);
 
-    if (sortBy === "price-low") {
-      return [...prods].sort((a, b) => {
-        const pA = parseInt(String(a.price || '').replace(/[^\d]/g, ''), 10) || 0;
-        const pB = parseInt(String(b.price || '').replace(/[^\d]/g, ''), 10) || 0;
-        return pA - pB;
-      });
-    }
-    if (sortBy === "price-high") {
-      return [...prods].sort((a, b) => {
-        const pA = parseInt(String(a.price || '').replace(/[^\d]/g, ''), 10) || 0;
-        const pB = parseInt(String(b.price || '').replace(/[^\d]/g, ''), 10) || 0;
-        return pB - pA;
-      });
-    }
-    return prods;
+    return sortedProducts(prods, sortBy);
   }, [PRODUCTS, activeCategory, sortBy]);
 
   return (
@@ -133,7 +122,7 @@ export default function CategoryPage({
                     key={cat.id}
                     id={`razo-nav-cat-${cat.id}`}
                     onClick={() => {
-                      setActiveCategory(cat.id);
+                      onCategoryChange(cat.id);
                       smoothScrollToY(0, { duration: 0.5 });
                     }}
                     className={`text-left py-2 px-3.5 rounded-lg text-xs sm:text-sm font-sans uppercase tracking-[0.22em] transition-all duration-300 cursor-pointer whitespace-nowrap flex items-center justify-between group category-nav-item ${isActive
@@ -160,7 +149,7 @@ export default function CategoryPage({
             {/* Category Header Row (Title & Tagline on Left, Sort by on Right) */}
             <div
               id="razo-category-header-row"
-              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5C99B]/15 reveal-fade-up category-header-row"
+              className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5C99B]/15 reveal-fade-up category-header-row"
             >
               <div id="razo-category-title-group" className="space-y-1">
                 <h1
@@ -181,6 +170,8 @@ export default function CategoryPage({
               <div id="razo-category-sort-wrapper" className="relative">
                 <button
                   id="razo-category-sort-btn"
+                  aria-expanded={sortDropdownOpen}
+                  aria-controls={sortDropdownOpen ? 'razo-sort-dropdown-menu' : undefined}
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.2em] text-[#E5C99B]/90 hover:text-[#E5C99B] py-1.5 px-3 rounded-full border border-[#E5C99B]/30 hover:border-[#E5C99B] bg-[#160623]/80 transition-all cursor-pointer category-sort-btn"
                 >
@@ -271,11 +262,12 @@ export default function CategoryPage({
 
                     <div className="flex items-center justify-between gap-1.5 flex-wrap pt-2 border-t border-[#E5C99B]/10 text-[11px] sm:text-xs font-sans">
                       <span className="font-semibold text-[#E5C99B] tracking-normal sm:tracking-wider whitespace-nowrap">
-                        {product.price || product.sku}
+                        {displayPrice(product.price, 'INR') || 'Price on request'}
                       </span>
                       <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.08em] sm:tracking-[0.2em] text-[#F6F1E8]/55 group-hover:text-[#E5C99B] transition-colors font-medium whitespace-nowrap">
                         View Details →
                       </span>
+                      <ProductChat product={product} price={displayPrice(product.price, 'INR')} />
                     </div>
                   </div>
                 </div>

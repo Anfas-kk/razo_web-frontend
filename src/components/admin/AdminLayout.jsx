@@ -1,6 +1,8 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState } from 'react';
 import {
   LayoutDashboard,
+  Inbox,
   Gem,
   TrendingUp,
   History,
@@ -31,6 +33,7 @@ export default function AdminLayout({
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'products', label: 'Products', icon: Gem },
+    { id: 'enquiries', label: 'Enquiries', icon: Inbox },
     { id: 'bullion', label: 'Bullion Rates', icon: TrendingUp },
     { id: 'history', label: 'History Log', icon: History },
   ];
@@ -176,7 +179,7 @@ export default function AdminLayout({
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A0A26] border border-[#E5C99B]/15 text-[11px] text-[#F6F1E8]/70">
-              <RefreshCw className={`w-3.5 h-3.5 text-[#E5C99B] ${isSyncing ? 'animate-spin' : ''}`} />
+              {isSyncing ? <LoadingSpinner size={14} /> : <RefreshCw className="w-3.5 h-3.5 text-[#E5C99B]" />}
               <span>JSON Synced · {formattedSyncTime}</span>
             </div>
 

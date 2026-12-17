@@ -1,31 +1,36 @@
+import EnquiryPhone from './EnquiryPhone';
+import { EnquiryReceipt, useEnquiry } from './EnquirySubmission';
+import LoadingSpinner from './LoadingSpinner';
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Sparkles, Calendar, Gem, CheckCircle2, Clock, MapPin, Send } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { X, Sparkles, Calendar, Gem, Clock, MapPin, Send } from 'lucide-react';
+
 import { useScrollLock } from '../utils/scroll';
 
 export default function BespokeModal({ isOpen, onClose }) {
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({
+  const emptyForm = {
     name: '',
     email: '',
+    phone: '',
     category: 'Solitaire Ring',
-    gemstone: 'Natural Solitaire Diamond',
+    gemstone: 'Natural Solitaire Diamond (GIA)',
     metal: '18K Champagne Yellow Gold',
-    weightPhilosophy: 'Minimal Weight (Featherlight)',
-    targetBudget: '₹ 1,00,000 - ₹ 3,00,000',
-    consultationType: 'Flagship Studio (Kozhikode)',
+    targetBudget: '₹ 75,000 - ₹ 2,00,000 (Solitaires & Bands)',
+    consultationType: 'Flagship Studio',
     preferredDate: '',
     notes: ''
-  });
-  const [submitted, setSubmitted] = useState(false);
+  };
+  const [formData, setFormData] = useState(emptyForm);
+  const { submitted, sending, error, reset, handleSubmit } = useEnquiry('bespoke', formData, () => setFormData(emptyForm));
 
   useScrollLock(isOpen);
 
   const resetAndClose = useCallback(() => {
-    setSubmitted(false);
+    if (sending) return;
+    reset();
     setStep(1);
     onClose();
-  }, [onClose]);
+  }, [onClose, sending]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -38,20 +43,6 @@ export default function BespokeModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-    
-    // Trigger celebratory gold confetti
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#D4AF37', '#E9C885', '#FFF3D4', '#A5C8E4']
-      });
-    } catch (err) {}
-  };
 
   return (
     <div
@@ -67,47 +58,14 @@ export default function BespokeModal({ isOpen, onClose }) {
       >
         <button
           onClick={resetAndClose}
+          aria-label="Close consultation"
           className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0D0417]/80 border border-[#D4AF37]/40 flex items-center justify-center text-[#E9C885] hover:text-[#F9F6F0] hover:border-[#E9C885] transition-all bespoke-modal-close-btn"
         >
           <X className="w-4 h-4 bespoke-close-icon" />
         </button>
 
         {submitted ? (
-          <div className="text-center py-8 space-y-5 bespoke-success-view">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#E9C885] text-[#0D0417] flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(212,175,55,0.4)] bespoke-success-icon-badge">
-              <CheckCircle2 className="w-8 h-8 bespoke-success-icon" />
-            </div>
-
-            <h3 className="font-editorial text-3xl sm:text-4xl text-gold-gradient font-light bespoke-success-title">
-              Bespoke Appointment Reserved
-            </h3>
-
-            <p className="text-sm text-[#F9F6F0]/80 max-w-md mx-auto leading-relaxed bespoke-success-desc">
-              Thank you, <strong className="text-[#E9C885]">{formData.name}</strong>. Our senior diamond consultants at <strong>RAZO DIAMONDS</strong> will review your brief for a <strong>{formData.category}</strong> with <strong>{formData.gemstone}</strong>.
-            </p>
-
-            <div className="p-4 rounded-2xl bg-[#0D0417]/80 border border-[#D4AF37]/25 max-w-md mx-auto text-left text-xs space-y-2 bespoke-summary-card">
-              <div className="flex justify-between bespoke-summary-row">
-                <span className="text-[#F9F6F0]/60 bespoke-summary-label">Consultation Mode:</span>
-                <span className="font-semibold text-[#E9C885] bespoke-summary-val">{formData.consultationType}</span>
-              </div>
-              <div className="flex justify-between bespoke-summary-row">
-                <span className="text-[#F9F6F0]/60 bespoke-summary-label">Preferred Window:</span>
-                <span className="text-[#F9F6F0] bespoke-summary-val">{formData.preferredDate || 'Earliest Atelier Slot'}</span>
-              </div>
-              <div className="flex justify-between bespoke-summary-row">
-                <span className="text-[#F9F6F0]/60 bespoke-summary-label">Confirmation via:</span>
-                <span className="text-[#F9F6F0] bespoke-summary-val">{formData.email}</span>
-              </div>
-            </div>
-
-            <button
-              onClick={resetAndClose}
-              className="px-8 py-3 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E9C885] text-[#0D0417] text-xs font-bold uppercase tracking-[0.2em] shadow-lg bespoke-success-btn"
-            >
-              Return to Haute Gallery
-            </button>
-          </div>
+          <EnquiryReceipt bespoke onDone={resetAndClose} />
         ) : (
           <div className="bespoke-form-container">
             {/* Header */}
@@ -129,10 +87,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                 /* Step 1: Design Preferences */
                 <div className="space-y-4 bespoke-step-one">
                   <div className="bespoke-form-group">
-                    <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
+                    <label htmlFor="bespoke-category" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
                       Creation Category
                     </label>
-                    <select
+                    <select id="bespoke-category"
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-select"
@@ -148,10 +106,10 @@ export default function BespokeModal({ isOpen, onClose }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bespoke-form-row">
                     <div className="bespoke-form-group">
-                      <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
+                      <label htmlFor="bespoke-gemstone" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
                         Gemstone Priority
                       </label>
-                      <select
+                      <select id="bespoke-gemstone"
                         value={formData.gemstone}
                         onChange={(e) => setFormData({ ...formData, gemstone: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-select"
@@ -165,10 +123,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                     </div>
 
                     <div className="bespoke-form-group">
-                      <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
+                      <label htmlFor="bespoke-metal" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
                         Precious Metal Choice
                       </label>
-                      <select
+                      <select id="bespoke-metal"
                         value={formData.metal}
                         onChange={(e) => setFormData({ ...formData, metal: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-select"
@@ -182,10 +140,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                   </div>
 
                   <div className="bespoke-form-group">
-                    <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
+                    <label htmlFor="bespoke-targetBudget" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-2 font-semibold bespoke-form-label">
                       Target Budget Range
                     </label>
-                    <select
+                    <select id="bespoke-targetBudget"
                       value={formData.targetBudget}
                       onChange={(e) => setFormData({ ...formData, targetBudget: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-select"
@@ -209,10 +167,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                 /* Step 2: Contact & Studio Booking */
                 <div className="space-y-4 bespoke-step-two">
                   <div className="bespoke-form-group">
-                    <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
+                    <label htmlFor="bespoke-name" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
                       Your Full Name *
                     </label>
-                    <input
+                    <input id="bespoke-name"
                       type="text"
                       required
                       placeholder="e.g. Rohith Nambiar"
@@ -223,10 +181,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                   </div>
 
                   <div className="bespoke-form-group">
-                    <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
+                    <label htmlFor="bespoke-email" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
                       Email Address *
                     </label>
-                    <input
+                    <input id="bespoke-email"
                       type="email"
                       required
                       placeholder="vip@domain.com"
@@ -236,28 +194,31 @@ export default function BespokeModal({ isOpen, onClose }) {
                     />
                   </div>
 
+                  <EnquiryPhone value={formData.phone} onChange={phone => setFormData({ ...formData, phone })} />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bespoke-form-row">
                     <div className="bespoke-form-group">
-                      <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
+                      <label htmlFor="bespoke-consultationType" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
                         Consultation Mode
                       </label>
-                      <select
+                      <select id="bespoke-consultationType"
                         value={formData.consultationType}
                         onChange={(e) => setFormData({ ...formData, consultationType: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-select"
                       >
-                        <option>Flagship Studio (Kozhikode, Cherooty Rd)</option>
+                        <option>Flagship Studio</option>
                         <option>Private Encrypted Video Session</option>
                         <option>At-Home VIP Viewing (Kerala)</option>
                       </select>
                     </div>
 
                     <div className="bespoke-form-group">
-                      <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
+                      <label htmlFor="bespoke-preferredDate" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
                         Preferred Date
                       </label>
-                      <input
+                      <input id="bespoke-preferredDate"
                         type="date"
+                        min={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())}
                         value={formData.preferredDate}
                         onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-[#0D0417] border border-[#D4AF37]/30 text-sm text-[#F9F6F0] focus:border-[#E9C885] focus:outline-none bespoke-form-input"
@@ -266,10 +227,10 @@ export default function BespokeModal({ isOpen, onClose }) {
                   </div>
 
                   <div className="bespoke-form-group">
-                    <label className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
+                    <label htmlFor="bespoke-notes" className="text-xs uppercase tracking-wider text-[#E9C885] block mb-1 font-semibold bespoke-form-label">
                       Custom Vision / Inspiration Notes
                     </label>
-                    <textarea
+                    <textarea id="bespoke-notes" maxLength={4000}
                       rows="2"
                       placeholder="Specify diamond shape, heirloom remodeling ideas, or special anniversary engravings..."
                       value={formData.notes}
@@ -281,22 +242,23 @@ export default function BespokeModal({ isOpen, onClose }) {
                   <div className="flex gap-3 bespoke-form-actions">
                     <button
                       type="button"
-                      onClick={() => setStep(1)}
+                      disabled={sending} onClick={() => setStep(1)}
                       className="px-5 py-3 rounded-full border border-white/20 text-[#F9F6F0]/70 text-xs font-semibold uppercase tracking-wider hover:text-[#F9F6F0] bespoke-back-step-btn"
                     >
                       ← Back
                     </button>
 
                     <button
-                      type="submit"
+                      type="submit" disabled={sending}
                       className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E9C885] text-[#0D0417] text-xs font-bold uppercase tracking-[0.2em] shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-all flex items-center justify-center gap-2 bespoke-submit-btn"
                     >
-                      <Send className="w-3.5 h-3.5 bespoke-submit-icon" />
-                      <span className="bespoke-submit-text">Confirm Atelier Reservation</span>
+                      {sending ? <LoadingSpinner size={16} /> : <Send className="w-3.5 h-3.5 bespoke-submit-icon" />}
+                      <span className="bespoke-submit-text">{sending ? 'Sending...' : 'Send Enquiry'}</span>
                     </button>
                   </div>
                 </div>
               )}
+              {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
             </form>
           </div>
         )}

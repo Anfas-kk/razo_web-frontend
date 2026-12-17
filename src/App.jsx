@@ -1,3 +1,4 @@
+import LoadingSpinner from './components/LoadingSpinner';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import CinematicMasterExperience from './components/CinematicMasterExperience';
@@ -17,7 +18,7 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import BespokeModal from './components/BespokeModal';
 import SearchModal from './components/SearchModal';
-import AdminPanel from './components/admin/AdminPanel';
+const AdminPanel = React.lazy(()=>import('./components/admin/AdminPanel'));
 import { useCatalog } from './context/CatalogContext';
 import { cancelSmoothScroll, scrollToElementById, smoothScrollToY, syncSmoothScroll, useSmoothScroll } from './utils/scroll';
 
@@ -31,6 +32,8 @@ const INFO_PAGES = {
 function getInitialViewFromHash() {
   if (typeof window === 'undefined') return 'home';
   const hash = (window.location.hash || '').toLowerCase();
+  if (hash.startsWith('#product-')) return 'product';
+  if (hash.startsWith('#category-')) return 'category';
   const matched = Object.entries(INFO_PAGES).find(([, cfg]) => cfg.hash === hash);
   return matched ? matched[0] : 'home';
 }
@@ -45,14 +48,14 @@ function checkIsAdminUrl() {
 export default function App() {
   const { products: PRODUCTS, refreshCatalog } = useCatalog();
   const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminUrl);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(()=>PRODUCTS.find(p=>'#product-'+p.id===location.hash));
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notification, setNotification] = useState(null);
   const [currentView, setCurrentView] = useState(getInitialViewFromHash);
   useSmoothScroll(!isAdminRoute, { cinematicSteps: currentView === 'home' });
   const [previousView, setPreviousView] = useState('home');
-  const [activeCategory, setActiveCategory] = useState('rings');
+  const [activeCategory, setActiveCategory] = useState(() => location.hash.startsWith('#category-') ? location.hash.slice(10) : 'rings');
 
   const homeScrollYRef = useRef(0);
   const categoryScrollYRef = useRef(0);
@@ -74,11 +77,8 @@ export default function App() {
 
   // Keep selectedProduct synced with live catalog edits
   useEffect(() => {
-    if (!selectedProduct) return;
-    const updated = PRODUCTS.find((p) => p.id === selectedProduct.id);
-    if (updated) {
-      setSelectedProduct(updated);
-    }
+    if (currentView !== 'product') return;
+    setSelectedProduct(PRODUCTS.find(p=>'#product-'+p.id===location.hash));
   }, [PRODUCTS]);
 
   // Seed initial history state on mount and support browser Back/Forward + Admin hash navigation
@@ -93,7 +93,7 @@ export default function App() {
 
     if (!checkIsAdminUrl() && !window.history.state?.razoView) {
       const initialView = getInitialViewFromHash();
-      window.history.replaceState({ razoView: initialView }, '');
+      window.history.replaceState({ razoView: initialView, categoryId: activeCategory, productId: location.hash.slice(9) }, '');
     }
 
     const handlePopState = (e) => {
@@ -102,7 +102,7 @@ export default function App() {
       if (nextAdmin) return;
 
       cancelSmoothScroll();
-      const state = e.state;
+      const state = e.state || {razoView:getInitialViewFromHash(),categoryId:location.hash.slice(10),productId:location.hash.slice(9)};
 
       if (!state || !state.razoView || state.razoView === 'home') {
         const savedY = homeScrollYRef.current;
@@ -134,7 +134,7 @@ export default function App() {
 
       if (state.razoView === 'product') {
         const liveProducts = productsRef.current;
-        const prod = liveProducts.find((p) => p.id === state.productId) || liveProducts[0];
+        const prod = liveProducts.find((p) => String(p.id) === String(state.productId));
         setPreviousView(state.previousView || 'home');
         setSelectedProduct(prod);
         setCurrentView('product');
@@ -312,7 +312,7 @@ export default function App() {
   }, [refreshCatalog]);
 
   if (isAdminRoute) {
-    return <AdminPanel onBackToSite={handleExitAdmin} />;
+    return <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#120719]"><LoadingSpinner size={48} label="Loading admin" /></div>}><AdminPanel onBackToSite={handleExitAdmin} /></React.Suspense>;
   }
 
   return (
@@ -338,6 +338,10 @@ export default function App() {
 
       {/* Main Connected Cinematic Luxury Sections */}
       <main id="razo-main-content" className="razo-main-content">
+        {currentView === 'product' && !selectedProduct && <section className="text-center py-32">
+          <h1 className="text-3xl font-editorial">This piece is currently unavailable.</h1>
+          <button className="mt-6 underline" onClick={()=>handleSelectCategory('all')}>View collections</button>
+        </section>}
         {currentView === 'product' && selectedProduct && (
           <ProductDetailPage
             product={selectedProduct}
@@ -351,6 +355,7 @@ export default function App() {
         {currentView === 'category' && (
           <CategoryPage
             initialCategory={activeCategory}
+            onCategoryChange={handleSelectCategory}
             onBackToHome={() => handleNavigateHome({ restoreScroll: false })}
             onSelectProduct={handleSelectProduct}
             onOpenConsultation={() => setConsultationModalOpen(true)}

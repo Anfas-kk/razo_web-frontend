@@ -1,5 +1,6 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Upload, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { X, Upload, Image as ImageIcon } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
 import { apiRequest, uploadImageFile } from '../../utils/adminApi';
 
@@ -121,10 +122,10 @@ export default function CategoryModal({
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
+            <label htmlFor="CategoryModal-name" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
               Category Name *
             </label>
-            <input
+            <input id="CategoryModal-name"
               type="text"
               required
               value={name}
@@ -135,10 +136,10 @@ export default function CategoryModal({
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
+            <label htmlFor="CategoryModal-tagline" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
               Luxury Tagline <span className="text-[#F6F1E8]/40 normal-case tracking-normal">(optional)</span>
             </label>
-            <input
+            <input id="CategoryModal-tagline"
               type="text"
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
@@ -148,11 +149,11 @@ export default function CategoryModal({
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
+            <label htmlFor="CategoryModal-image" className="block text-[11px] uppercase tracking-[0.18em] text-[#E5C99B] font-semibold mb-2">
               Category Image *
             </label>
 
-            <input
+            <input id="CategoryModal-image"
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
@@ -190,7 +191,7 @@ export default function CategoryModal({
                 >
                   {uploading ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <LoadingSpinner size={14} />
                       <span>Uploading...</span>
                     </>
                   ) : (
@@ -217,7 +218,7 @@ export default function CategoryModal({
               disabled={saving || uploading}
               className="px-6 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] disabled:opacity-60 text-[#120719] text-xs font-bold uppercase tracking-[0.15em] flex items-center gap-2 cursor-pointer"
             >
-              {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {saving && <LoadingSpinner size={14} />}
               <span>{editingCategory ? 'Save Changes' : 'Create Category'}</span>
             </button>
           </div>

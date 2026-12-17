@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FolderKanban,
+  Inbox,
   Gem,
   Plus,
   ArrowRight,
@@ -11,12 +12,14 @@ import {
 } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
 import StandardBullionSection from './StandardBullionSection';
+import EnquiryInbox from './EnquiryInbox';
 
 export default function AdminDashboard({
   categories = [],
   products = [],
   onOpenCategoryPage,
   onNavigateProducts,
+  onNavigateEnquiries,
   onAddCategory,
   onAddProduct,
   onEditProduct,
@@ -24,6 +27,7 @@ export default function AdminDashboard({
   onDeleteProduct,
   onNotify,
 }) {
+  const [unread, setUnread] = useState(null);
   const getCategoryName = (catId) => categories.find((c) => c.id === catId)?.name || catId;
 
   const recentProducts = useMemo(() => {
@@ -37,14 +41,14 @@ export default function AdminDashboard({
         if (b.ts !== a.ts) return b.ts - a.ts;
         return b.index - a.index;
       })
-      .slice(0, 10)
+      .slice(0, 5)
       .map((entry) => entry.product);
   }, [products]);
 
   return (
     <div className="space-y-8">
       {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {/* Total Categories */}
         <div className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-lg">
           <div className="flex items-start justify-between">
@@ -100,19 +104,36 @@ export default function AdminDashboard({
             </button>
           </div>
         </div>
+        <button type="button" onClick={onNavigateEnquiries}
+          className="bg-[#160822] border border-[#E5C99B]/20 hover:border-[#E5C99B]/60 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-lg text-left">
+          <span className="flex w-full items-start justify-between">
+            <span>
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#F6F1E8]/55 font-semibold">New Enquiries</span>
+              <span aria-live="polite" className="block font-cinzel text-3xl sm:text-4xl font-semibold text-[#F6F1E8] mt-1.5">{unread ?? '—'}</span>
+            </span>
+            <span className="w-11 h-11 shrink-0 rounded-xl bg-[#E5C99B]/10 border border-[#E5C99B]/25 flex items-center justify-center text-[#E5C99B]">
+              <Inbox className="w-5 h-5" />
+            </span>
+          </span>
+          <span className="flex w-full items-center justify-between pt-3 border-t border-[#E5C99B]/10 text-xs font-semibold text-[#E5C99B]">
+            Open inbox <ArrowRight className="w-4 h-4" />
+          </span>
+        </button>
       </div>
 
       {/* Today's Standard Gold & Platinum Rates (IBJA Benchmark Reference) */}
       <StandardBullionSection onNotify={onNotify} />
 
-      {/* Recent Creations Table (Last Updated 10 Products) */}
+      <EnquiryInbox onUnreadChange={setUnread} onViewAll={onNavigateEnquiries} />
+
+      {/* Recent Creations */}
       <section className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl overflow-hidden shadow-xl">
         <div className="px-5 sm:px-6 py-4 border-b border-[#E5C99B]/15 flex items-center justify-between gap-3">
           <div>
             <h2 className="font-cinzel text-base sm:text-lg font-semibold text-[#F6F1E8]">
               Recent Creations
             </h2>
-            <p className="text-xs text-[#F6F1E8]/55">Last updated 10 products in the showcase catalogue</p>
+            <p className="text-xs text-[#F6F1E8]/55">Five most recently updated products</p>
           </div>
           <button
             type="button"

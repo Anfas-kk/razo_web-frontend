@@ -10,23 +10,27 @@ const SYNC_STORAGE_KEY = 'razo_catalog_sync_ts';
 
 export function CatalogProvider({ children }) {
   const [rawCatalog, setRawCatalog] = useState(initialRawCatalog);
-  const [lastSyncedAt, setLastSyncedAt] = useState(() => Date.now());
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const catalog = useMemo(() => resolveCatalog(rawCatalog), [rawCatalog]);
 
+  const pending = React.useRef(null);
   const refreshCatalog = useCallback(async () => {
+    pending.current?.abort();
+    const request = new AbortController();
+    pending.current = request;
     setIsSyncing(true);
     try {
       const res = await fetch(apiUrl('api/catalog'), {
-        cache: 'no-store',
+        signal: request.signal, cache: 'no-store',
         credentials: 'include',
       });
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
           const data = await res.json();
-          if (data && Array.isArray(data.CATEGORIES) && Array.isArray(data.PRODUCTS)) {
+          if (!request.signal.aborted && data && Array.isArray(data.CATEGORIES) && Array.isArray(data.PRODUCTS)) {
             setRawCatalog(data);
             setLastSyncedAt(Date.now());
             return data;
@@ -36,7 +40,7 @@ export function CatalogProvider({ children }) {
     } catch {
       // Static build / offline fallback gracefully keeps bundled catalog
     } finally {
-      setIsSyncing(false);
+      if (pending.current === request) setIsSyncing(false);
     }
     return null;
   }, []);
@@ -56,6 +60,7 @@ export function CatalogProvider({ children }) {
 
   const applyCatalogUpdate = useCallback((nextRawCatalog) => {
     if (nextRawCatalog && Array.isArray(nextRawCatalog.CATEGORIES) && Array.isArray(nextRawCatalog.PRODUCTS)) {
+      pending.current?.abort();
       setRawCatalog(nextRawCatalog);
       setLastSyncedAt(Date.now());
       broadcastCatalogChange();
@@ -89,6 +94,7 @@ export function CatalogProvider({ children }) {
     window.addEventListener('focus', handleFocus);
 
     return () => {
+      pending.current?.abort();
       if (channel) channel.close();
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('focus', handleFocus);

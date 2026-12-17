@@ -1,3 +1,4 @@
+import LoadingSpinner from '../LoadingSpinner';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   TrendingUp,
@@ -5,7 +6,6 @@ import {
   Save,
   Radio,
   Sliders,
-  Loader2,
   AlertTriangle,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/adminApi';
@@ -136,7 +136,7 @@ export default function AdminBullionPage({ onNotify }) {
   if (loading) {
     return (
       <div className="bg-[#160822] border border-[#E5C99B]/20 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-[#E5C99B]">
-        <Loader2 className="w-6 h-6 animate-spin" />
+        <LoadingSpinner size={24} />
         <span className="text-xs uppercase tracking-[0.2em]">Loading Bullion Desk...</span>
       </div>
     );
@@ -162,7 +162,7 @@ export default function AdminBullionPage({ onNotify }) {
             disabled={syncingMarket}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#1A0A26] hover:bg-[#240E35] border border-[#E5C99B]/35 text-xs font-semibold text-[#E5C99B] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncingMarket ? 'animate-spin' : ''}`} />
+            {syncingMarket ? <LoadingSpinner size={14} /> : <RefreshCw className="w-3.5 h-3.5 " />}
             <span>{syncingMarket ? 'Syncing...' : 'Sync Live Market Now'}</span>
           </button>
         </div>
@@ -292,10 +292,10 @@ export default function AdminBullionPage({ onNotify }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.15em] text-[#F6F1E8]/55 mb-1">
+                  <label htmlFor={'bullion-price-' + item.id} className="block text-[10px] uppercase tracking-[0.15em] text-[#F6F1E8]/55 mb-1">
                     Price (₹ / pavan)
                   </label>
-                  <input
+                  <input id={'bullion-price-' + item.id}
                     type="number"
                     min="1"
                     step="1"
@@ -306,10 +306,10 @@ export default function AdminBullionPage({ onNotify }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.15em] text-[#F6F1E8]/55 mb-1">
+                  <label htmlFor={'bullion-change-' + item.id} className="block text-[10px] uppercase tracking-[0.15em] text-[#F6F1E8]/55 mb-1">
                     Daily Change
                   </label>
-                  <input
+                  <input id={'bullion-change-' + item.id}
                     type="text"
                     disabled={mode !== 'manual'}
                     value={item.change}
@@ -329,7 +329,7 @@ export default function AdminBullionPage({ onNotify }) {
             disabled={saving}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E5C99B] hover:bg-[#F2DFBE] text-[#120719] text-xs font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer disabled:opacity-50"
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? <LoadingSpinner size={16} /> : <Save className="w-4 h-4" />}
             <span>{saving ? 'Saving...' : 'Save Bullion Settings'}</span>
           </button>
         </div>

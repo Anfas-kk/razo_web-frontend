@@ -15,7 +15,8 @@ export default function FaqPage({ onBack, onOpenConsultation }) {
     BRAND_INFO?.address?.line2 || '61/855, Cherooty Rd, Mananchira',
     BRAND_INFO?.address?.city || 'Kozhikode',
     `${BRAND_INFO?.address?.state || 'Kerala'} — ${BRAND_INFO?.address?.pincode || '673032'}`,
-  ].join(', ');
+    BRAND_INFO?.address?.country,
+  ].filter(Boolean).join(', ');
 
   const contactEmail = BRAND_INFO?.email || 'razodiamondsllp@gmail.com';
 
